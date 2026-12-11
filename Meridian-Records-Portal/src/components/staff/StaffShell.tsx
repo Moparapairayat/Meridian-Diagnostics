@@ -4,37 +4,35 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Bell,
-  BookOpen,
-  ChartColumn,
-  FlaskConical,
-  LayoutDashboard,
-  LifeBuoy,
-  LogOut,
-  Menu,
-  ScrollText,
+  BookOpenText,
+  ChartBar,
+  Flask,
+  Lifebuoy,
+  MagnifyingGlass,
+  Scroll,
   ShieldCheck,
-  Search,
+  SignOut,
+  SquaresFour,
   Stethoscope,
-  TestTubeDiagonal,
+  TestTube,
   UserPlus,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
+import { ArrowRight, Menu, Search, X } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
 import type { NavItem } from '@/lib/auth/roles';
 
-const ICONS: Record<string, LucideIcon> = {
-  '/staff': LayoutDashboard,
+const ICONS: Record<string, PhosphorIcon> = {
+  '/staff': SquaresFour,
   '/staff/register': UserPlus,
-  '/staff/search': Search,
-  '/staff/collection': TestTubeDiagonal,
-  '/staff/lab': FlaskConical,
+  '/staff/search': MagnifyingGlass,
+  '/staff/collection': TestTube,
+  '/staff/lab': Flask,
   '/staff/review': Stethoscope,
-  '/staff/knowledge': BookOpen,
-  '/staff/dashboard': ChartColumn,
-  '/staff/audit': ScrollText,
+  '/staff/knowledge': BookOpenText,
+  '/staff/dashboard': ChartBar,
+  '/staff/audit': Scroll,
 };
 
 export interface ShellUser {
@@ -68,7 +66,7 @@ function NavLinks({ items, counts = {}, onNavigate }: { items: readonly NavItem[
   return (
     <ul className="space-y-1">
       {items.map((item) => {
-        const Icon = ICONS[item.href] ?? LayoutDashboard;
+        const Icon = ICONS[item.href] ?? SquaresFour;
         const active = isActive(item.href);
         return (
           <li key={item.href}>
@@ -80,7 +78,7 @@ function NavLinks({ items, counts = {}, onNavigate }: { items: readonly NavItem[
                 active ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-primary-soft hover:text-ink'
               }`}
             >
-              <Icon aria-hidden="true" className={`size-[1.15rem] shrink-0 ${active ? 'text-white' : 'text-ink-muted group-hover:text-primary'}`} />
+              <Icon aria-hidden="true" size={20} weight={active ? 'fill' : 'duotone'} className={`shrink-0 ${active ? 'text-white' : 'text-primary/80 group-hover:text-primary'}`} />
               {item.label}
               {counts[item.href] ? (
                 <span
@@ -142,14 +140,16 @@ function SidebarBody({
           onClick={onNavigate}
           className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition-colors hover:border-brand-gold hover:bg-gold-soft/60"
         >
-          <LifeBuoy aria-hidden="true" className="size-5 shrink-0 text-primary" />
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-linear-145 from-[#fbd56a] to-[#df9414] text-white shadow-[0_6px_14px_-4px_rgb(223_148_20/0.55)]">
+            <Lifebuoy size={20} weight="duotone" />
+          </span>
           <span className="min-w-0 leading-tight">
             <span className="block text-sm font-semibold text-ink">Need help?</span>
             <span className="block text-xs text-ink-muted">Procedures in the Knowledge Hub</span>
           </span>
         </Link>
         <div className="relative overflow-hidden rounded-xl bg-linear-160 from-primary-soft to-[#d3ebe8] px-4 py-3.5">
-          <ShieldCheck aria-hidden="true" className="absolute -top-2 -right-3 size-20 text-primary/15" />
+          <ShieldCheck aria-hidden="true" size={80} weight="duotone" className="absolute -top-2 -right-3 text-primary/25" />
           <p className="relative text-sm font-semibold text-ink">Secure by design</p>
           <p className="relative mt-0.5 text-xs text-ink-2">Every record you open is written to the audit log.</p>
         </div>
@@ -163,7 +163,7 @@ function SidebarBody({
             type="submit"
             className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 text-[0.95rem] font-medium text-ink-2 transition-colors hover:bg-danger-bg hover:text-danger"
           >
-            <LogOut aria-hidden="true" className="size-[1.15rem] text-ink-muted group-hover:text-danger" />
+            <SignOut aria-hidden="true" size={20} weight="duotone" className="text-ink-muted group-hover:text-danger" />
             Log out
           </button>
         </form>
@@ -294,7 +294,7 @@ export function StaffShell({
                 aria-label={`${waiting} waiting in ${queueItem.label}`}
                 className="relative grid size-10 place-items-center rounded-full text-ink-2 ring-1 ring-line transition-colors hover:bg-gold-soft hover:text-ink hover:ring-brand-gold"
               >
-                <Bell aria-hidden="true" className="size-[1.15rem]" />
+                <Bell aria-hidden="true" size={20} weight="duotone" />
                 {waiting > 0 && (
                   <span aria-hidden="true" className="tabular absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand-gold px-1 text-[0.7rem] font-bold text-ink ring-2 ring-surface">
                     {waiting}

@@ -1,24 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import {
-  ArrowRight,
-  Building2,
-  CalendarDays,
-  CircleCheck,
-  ClipboardList,
-  Download,
-  FileCheck2,
-  FlaskConical,
+  Buildings,
+  CalendarDots,
+  CheckCircle,
+  ClipboardText,
+  DownloadSimple,
+  Drop,
+  Flask,
   Hourglass,
-  ShoppingBag,
-  TestTubes,
+  IdentificationBadge,
+  Microscope,
+  Package,
+  SealCheck,
+  TestTube,
   UserPlus,
-  Users,
-  UsersRound,
-  type LucideIcon,
-} from 'lucide-react';
+  UsersThree,
+} from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight } from 'lucide-react';
 import { StatusBadge } from '@/components/staff/StatusBadge';
-import { AreaChart, KpiCard, MiniStat, MonthCalendar, Panel, PanelLink, TONE, Trend, type Tone } from '@/components/ui/dashboard';
+import { AreaChart, IconTile, KpiCard, MiniStat, MonthCalendar, Panel, PanelLink, TONE, Trend, type Tone } from '@/components/ui/dashboard';
 import { Alert } from '@/components/ui/primitives';
 import { ROLE_LABELS, navFor } from '@/lib/auth/roles';
 import { requireStaff } from '@/lib/auth/staff';
@@ -37,6 +39,8 @@ const EVENT_TEXT: Record<OrderStatus, string> = {
 };
 
 const BRANCH_TONES: Tone[] = ['teal', 'blue', 'coral', 'gold', 'green'];
+const TEST_ICONS: PhosphorIcon[] = [Flask, Drop, TestTube, Microscope];
+const TOTAL_TONES: Tone[] = ['teal', 'gold', 'green', 'coral', 'blue', 'teal'];
 
 const fmtNum = new Intl.NumberFormat('en-IN');
 
@@ -76,13 +80,13 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
   const weekTotal = d.week.reduce((s, w) => s + (w.orders ?? 0), 0);
   const branchTotal = d.branches.reduce((s, b) => s + b.current, 0);
 
-  const totals: { icon: LucideIcon; label: string; value: number; note?: string }[] = [
-    { icon: Users, label: 'Total patients', value: d.totals.patients, note: 'All five branches' },
-    { icon: ShoppingBag, label: 'Total orders', value: d.totals.orders },
-    { icon: FileCheck2, label: 'Reports delivered', value: d.totals.delivered, note: d.totals.orders ? `${Math.round((d.totals.delivered / d.totals.orders) * 100)}% of orders` : undefined },
-    { icon: Download, label: 'Portal downloads', value: d.totals.downloads, note: d.totals.delivered ? `${Math.round((d.totals.downloads / d.totals.delivered) * 100)}% of reports` : undefined },
-    { icon: UsersRound, label: 'Active staff', value: d.totals.staff },
-    { icon: TestTubes, label: 'Tests offered', value: d.totals.tests },
+  const totals: { icon: PhosphorIcon; label: string; value: number; note?: string }[] = [
+    { icon: UsersThree, label: 'Total patients', value: d.totals.patients, note: 'All five branches' },
+    { icon: Package, label: 'Total orders', value: d.totals.orders },
+    { icon: SealCheck, label: 'Reports delivered', value: d.totals.delivered, note: d.totals.orders ? `${Math.round((d.totals.delivered / d.totals.orders) * 100)}% of orders` : undefined },
+    { icon: DownloadSimple, label: 'Portal downloads', value: d.totals.downloads, note: d.totals.delivered ? `${Math.round((d.totals.downloads / d.totals.delivered) * 100)}% of reports` : undefined },
+    { icon: IdentificationBadge, label: 'Active staff', value: d.totals.staff },
+    { icon: TestTube, label: 'Tests offered', value: d.totals.tests },
   ];
 
   return (
@@ -113,7 +117,7 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
             ))}
           </nav>
           <span className="tabular inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink-2">
-            <CalendarDays aria-hidden="true" className="size-4 text-primary" />
+            <CalendarDots aria-hidden="true" weight="duotone" size={18} className="text-primary" />
             {dayLabel(d.from, { day: 'numeric', month: 'short' })} – {dayLabel(d.today, { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
         </div>
@@ -125,13 +129,13 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
           <KpiCard icon={UserPlus} tone="teal" label="New patients" value={fmtNum.format(d.kpi.patients.current)} {...d.kpi.patients} note={vs} />
         </li>
         <li>
-          <KpiCard icon={ClipboardList} tone="gold" label="Orders" value={fmtNum.format(d.kpi.orders.current)} {...d.kpi.orders} note={vs} />
+          <KpiCard icon={ClipboardText} tone="gold" label="Orders" value={fmtNum.format(d.kpi.orders.current)} {...d.kpi.orders} note={vs} />
         </li>
         <li>
-          <KpiCard icon={FileCheck2} tone="green" label="Reports released" value={fmtNum.format(d.kpi.released.current)} {...d.kpi.released} note={vs} />
+          <KpiCard icon={SealCheck} tone="green" label="Reports released" value={fmtNum.format(d.kpi.released.current)} {...d.kpi.released} note={vs} />
         </li>
         <li>
-          <KpiCard icon={Download} tone="coral" label="Portal downloads" value={fmtNum.format(d.kpi.downloaded.current)} {...d.kpi.downloaded} note={vs} />
+          <KpiCard icon={DownloadSimple} tone="coral" label="Portal downloads" value={fmtNum.format(d.kpi.downloaded.current)} {...d.kpi.downloaded} note={vs} />
         </li>
       </ul>
 
@@ -147,8 +151,8 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
               nextHref={d.month < d.today.slice(0, 7) ? href({ m: shiftMonth(d.month, 1) }) : undefined}
             />
             <div className="grid content-start gap-3 xl:grid-cols-3 2xl:grid-cols-1">
-              <MiniStat icon={ClipboardList} tone="teal" label="Today's orders" value={d.ordersToday} />
-              <MiniStat icon={CircleCheck} tone="green" label="Released today" value={d.releasedToday} />
+              <MiniStat icon={ClipboardText} tone="teal" label="Today's orders" value={d.ordersToday} />
+              <MiniStat icon={CheckCircle} tone="green" label="Released today" value={d.releasedToday} />
               <MiniStat icon={Hourglass} tone="gold" label="In progress" value={pending} />
               {can('/staff/search') && (
                 <Link href="/staff/search" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline hover:underline-offset-4 xl:col-span-3 2xl:col-span-1">
@@ -177,12 +181,10 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
           {d.topTests.length ? (
             <ol className="space-y-2.5">
               {d.topTests.map((t, i) => {
-                const tone = TONE[(['teal', 'gold', 'coral', 'blue'] as Tone[])[i]];
+                const tone = (['teal', 'gold', 'coral', 'blue'] as Tone[])[i];
                 return (
                   <li key={t.code} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
-                    <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone.soft} ${tone.ink}`}>
-                      <FlaskConical aria-hidden="true" className="size-[1.1rem]" />
-                    </span>
+                    <IconTile icon={TEST_ICONS[i]} tone={tone} />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 block text-sm leading-snug font-semibold text-ink">{t.name}</span>
                       <span className="block font-mono text-xs text-ink-muted">{t.code}</span>
@@ -206,12 +208,10 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
         <Panel id="branches-h" title="Branch summary" action={<span className="text-xs text-ink-muted">Orders, last {range} days</span>}>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {d.branches.map((b, i) => {
-              const tone = TONE[BRANCH_TONES[i % BRANCH_TONES.length]];
+              const tone = BRANCH_TONES[i % BRANCH_TONES.length];
               return (
                 <li key={b.code} className={`rounded-2xl border p-4 ${b.mine ? 'border-primary/50 bg-primary-soft/40' : 'border-line'}`}>
-                  <span className={`grid size-10 place-items-center rounded-full ${tone.soft} ${tone.ink}`}>
-                    <Building2 aria-hidden="true" className="size-[1.1rem]" />
-                  </span>
+                  <IconTile icon={Buildings} tone={tone} />
                   <p className="mt-3 text-sm font-semibold text-ink">
                     {b.name}
                     {b.mine && <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 align-middle text-[0.65rem] font-bold text-white">You</span>}
@@ -284,11 +284,9 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
 
       {/* Totals strip */}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl bg-primary-soft/70 p-5 ring-1 ring-[#cfe3e1] sm:grid-cols-3 xl:grid-cols-6" aria-label="All-time totals">
-        {totals.map((t) => (
+        {totals.map((t, i) => (
           <li key={t.label} className="flex items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-xs">
-              <t.icon aria-hidden="true" className="size-5" />
-            </span>
+            <IconTile icon={t.icon} tone={TOTAL_TONES[i]} />
             <span className="min-w-0">
               <span className="block truncate text-xs font-medium text-primary-ink">{t.label}</span>
               <span className="tabular block text-lg leading-tight font-bold text-ink">{fmtNum.format(t.value)}</span>

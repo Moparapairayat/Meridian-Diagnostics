@@ -503,3 +503,4 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - Sidebar: "Dashboard" item, a "Need help?" card linking to the Knowledge Hub and a "Secure by design" note. The manager's KPI page link is now labelled "KPI report" so it is not confused with the dashboard.
 - Still aggregates, names, codes, statuses and times only: no result values, no revenue (payments are out of scope), no staff photos.
 - Trend directions are given in text (screen-reader "Up/Down") as well as colour; the chart and calendar have text alternatives.
+- Icons (same day): the dashboard and staff sidebar now use Phosphor duotone icons (`@phosphor-icons/react`, imported from `/dist/ssr` in Server Components) on glossy brand-gradient tiles (`IconTile` in `src/components/ui/dashboard.tsx`), instead of plain line icons. Icons are decorative (`aria-hidden`); every number and label is still in text.

@@ -15,6 +15,7 @@
     "db:types": "supabase gen types typescript --remote > src/lib/database.types.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@react-email/components": "1.0.12",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",

@@ -1,18 +1,67 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
 
 /* Dashboard building blocks: panels, KPI cards, trend chips, a month calendar and an area chart. */
 
 export type Tone = 'teal' | 'gold' | 'coral' | 'green' | 'blue';
 
-export const TONE: Record<Tone, { soft: string; ink: string; solid: string }> = {
-  teal: { soft: 'bg-primary-soft', ink: 'text-primary', solid: '#0d6b70' },
-  gold: { soft: 'bg-gold-soft', ink: 'text-gold-ink', solid: '#e8b038' },
-  coral: { soft: 'bg-[#fdebe4]', ink: 'text-clay', solid: '#e07a5a' },
-  green: { soft: 'bg-success-bg', ink: 'text-success', solid: '#2f8a5b' },
-  blue: { soft: 'bg-info-bg', ink: 'text-info', solid: '#3b78b0' },
+export const TONE: Record<Tone, { soft: string; ink: string; solid: string; tile: string }> = {
+  teal: {
+    soft: 'bg-primary-soft',
+    ink: 'text-primary',
+    solid: '#0d6b70',
+    tile: 'bg-linear-145 from-[#35c2ba] to-[#0b6066] shadow-[0_6px_14px_-4px_rgb(13_107_112/0.55)]',
+  },
+  gold: {
+    soft: 'bg-gold-soft',
+    ink: 'text-gold-ink',
+    solid: '#e8b038',
+    tile: 'bg-linear-145 from-[#fbd56a] to-[#df9414] shadow-[0_6px_14px_-4px_rgb(223_148_20/0.55)]',
+  },
+  coral: {
+    soft: 'bg-[#fdebe4]',
+    ink: 'text-clay',
+    solid: '#e07a5a',
+    tile: 'bg-linear-145 from-[#fbab8c] to-[#d9572f] shadow-[0_6px_14px_-4px_rgb(217_87_47/0.5)]',
+  },
+  green: {
+    soft: 'bg-success-bg',
+    ink: 'text-success',
+    solid: '#2f8a5b',
+    tile: 'bg-linear-145 from-[#5ccf96] to-[#1f7a50] shadow-[0_6px_14px_-4px_rgb(31_122_80/0.5)]',
+  },
+  blue: {
+    soft: 'bg-info-bg',
+    ink: 'text-info',
+    solid: '#3b78b0',
+    tile: 'bg-linear-145 from-[#6cb1f0] to-[#2a62a6] shadow-[0_6px_14px_-4px_rgb(42_98_166/0.5)]',
+  },
 };
+
+const TILE_SIZE = {
+  sm: { box: 'size-9 rounded-[11px]', icon: 20 },
+  md: { box: 'size-11 rounded-[13px]', icon: 24 },
+  lg: { box: 'size-14 rounded-[16px]', icon: 30 },
+} as const;
+
+/**
+ * Glossy gradient tile with a white duotone icon (decorative, hidden from
+ * screen readers): brand gradient, a soft top highlight and a tinted shadow.
+ */
+export function IconTile({ icon: Icon, tone, size = 'md' }: { icon: PhosphorIcon; tone: Tone; size?: keyof typeof TILE_SIZE }) {
+  const s = TILE_SIZE[size];
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative grid shrink-0 place-items-center overflow-hidden text-white ring-1 ring-white/20 ring-inset ${s.box} ${TONE[tone].tile}`}
+    >
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/35 to-white/0" />
+      <Icon size={s.icon} weight="duotone" className="relative drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]" />
+    </span>
+  );
+}
 
 export function Panel({
   title,
@@ -95,7 +144,7 @@ export function KpiCard({
   previous,
   note,
 }: {
-  icon: LucideIcon;
+  icon: PhosphorIcon;
   tone: Tone;
   label: string;
   value: ReactNode;
@@ -103,12 +152,9 @@ export function KpiCard({
   previous: number;
   note: string;
 }) {
-  const t = TONE[tone];
   return (
     <div className="flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-      <span className={`grid size-12 shrink-0 place-items-center rounded-full sm:size-14 ${t.soft} ${t.ink}`}>
-        <Icon aria-hidden="true" className="size-6" />
-      </span>
+      <IconTile icon={Icon} tone={tone} size="lg" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-medium text-ink-2">{label}</span>
         <span className="tabular mt-0.5 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-ink">{value}</span>
@@ -121,7 +167,7 @@ export function KpiCard({
 }
 
 /** Small tile used beside the calendar: label, number and an icon. */
-export function MiniStat({ icon: Icon, tone, label, value }: { icon: LucideIcon; tone: Tone; label: string; value: number }) {
+export function MiniStat({ icon: Icon, tone, label, value }: { icon: PhosphorIcon; tone: Tone; label: string; value: number }) {
   const t = TONE[tone];
   return (
     <div className={`flex items-center justify-between gap-3 rounded-xl p-3.5 ${t.soft}`}>
@@ -129,9 +175,7 @@ export function MiniStat({ icon: Icon, tone, label, value }: { icon: LucideIcon;
         <span className="block text-xs font-medium text-ink-2">{label}</span>
         <span className="tabular mt-1 block text-2xl leading-none font-bold text-ink">{value}</span>
       </span>
-      <span className="grid size-9 shrink-0 place-items-center rounded-full text-white" style={{ background: t.solid }}>
-        <Icon aria-hidden="true" className="size-[1.05rem]" />
-      </span>
+      <IconTile icon={Icon} tone={tone} size="sm" />
     </div>
   );
 }
