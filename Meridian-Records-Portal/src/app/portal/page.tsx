@@ -9,6 +9,8 @@ import { t } from '@/lib/i18n';
 import { getLang } from '@/lib/i18n/server';
 import { chipLinkClass } from '@/components/ui/styles';
 import { getPendingChallenge, getPortalSession } from '@/lib/portal/session';
+import { DemoPatients } from '@/components/portal/DemoPatients';
+import { getDemoPatients } from '@/lib/portal/demo-patients';
 import { PortalFlow } from './PortalFlow';
 
 export const metadata: Metadata = { title: 'Patient portal' };
@@ -20,12 +22,18 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
   const bn = lang === 'bn';
   const params = await searchParams;
   const pending = await getPendingChallenge();
+  const demoPatients = await getDemoPatients();
 
   return (
     <AuthShell
       scene="patient"
       bn={bn}
-      topRight={<LanguageToggle lang={lang} />}
+      topRight={
+        <div className="flex items-start gap-2">
+          {demoPatients.length > 0 && <DemoPatients lang={lang} patients={demoPatients} variant="popover" className="hidden lg:block" />}
+          <LanguageToggle lang={lang} />
+        </div>
+      }
       hero={{
         headline: t(lang, 'portal.headline'),
         text: t(lang, 'portal.lede'),
@@ -56,6 +64,7 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
           lang={lang}
           initial={pending ? { step: 'code', destination: pending.destination, attempt: 0 } : { step: 'request', attempt: 0 }}
         />
+        {demoPatients.length > 0 && !pending && <DemoPatients lang={lang} patients={demoPatients} variant="inline" className="lg:hidden" />}
       </div>
 
       <Link
