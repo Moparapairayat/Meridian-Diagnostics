@@ -102,5 +102,8 @@
   "portal.formIntro": "We will send a one-time code to your phone or email.",
   "portal.mockTitle": "Lab report",
   "portal.mockSigned": "Signed by the pathologist",
-  "portal.mockVerified": "Verified"
+  "portal.mockVerified": "Verified",
+  "portal.stepChannel": "Delivery",
+  "portal.continue": "Continue",
+  "portal.back": "Back"
 }

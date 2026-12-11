@@ -1,8 +1,8 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { LoaderCircle, Mail, MessageSquareText, RotateCcw, Smartphone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LoaderCircle, Mail, MessageSquareText, RotateCcw, Smartphone } from 'lucide-react';
 import { buttonClass, choiceClass, filledInputClass, labelClass } from '@/components/ui/styles';
 import { t, type Lang } from '@/lib/i18n';
 import { portalAction, type PortalState } from './actions';
@@ -41,12 +41,12 @@ function useSecondsUntil(at?: number): number {
   return at ? Math.min(60, Math.max(0, Math.ceil((at - now) / 1000))) : 0;
 }
 
-function Steps({ lang, step }: { lang: Lang; step: 1 | 2 }) {
-  const items = [t(lang, 'portal.stepDetails'), t(lang, 'portal.stepCode')];
+function Steps({ lang, step }: { lang: Lang; step: 1 | 2 | 3 }) {
+  const items = [t(lang, 'portal.stepDetails'), t(lang, 'portal.stepChannel'), t(lang, 'portal.stepCode')];
   return (
-    <ol className="mb-5 flex items-center gap-3 text-sm" aria-label={`${t(lang, 'portal.stepOf')} ${step} / 2`}>
+    <ol className="mb-5 flex items-center gap-2 text-sm" aria-label={`${t(lang, 'portal.stepOf')} ${step} / 3`}>
       {items.map((label, i) => {
-        const n = (i + 1) as 1 | 2;
+        const n = (i + 1) as 1 | 2 | 3;
         const active = n === step;
         const done = n < step;
         return (
@@ -58,8 +58,8 @@ function Steps({ lang, step }: { lang: Lang; step: 1 | 2 }) {
             >
               {n}
             </span>
-            <span className={active ? 'font-semibold whitespace-nowrap text-ink' : 'hidden whitespace-nowrap text-ink-muted sm:inline'}>{label}</span>
-            {n === 1 && <span aria-hidden="true" className="mx-1 h-px w-6 bg-line-strong" />}
+            <span className={active ? 'font-semibold whitespace-nowrap text-ink' : 'sr-only'}>{label}</span>
+            {n < 3 && <span aria-hidden="true" className="mx-0.5 h-px w-5 bg-line-strong" />}
           </li>
         );
       })}
@@ -67,17 +67,63 @@ function Steps({ lang, step }: { lang: Lang; step: 1 | 2 }) {
   );
 }
 
-/** Two-step OTP login: details -> code. All checks happen in the Server Action. */
-export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState }) {
-  const [state, formAction] = useActionState<PortalState, FormData>(portalAction, initial);
-  const wait = useSecondsUntil(state.resendAt);
+/** Format check only, so the patient can fix typos before choosing a channel. The server re-validates. */
+function looksValid(patientCode: string, phone: string): boolean {
+  const digits = phone.replace(/\D/g, '').slice(-11);
+  return /^MD-\d{4}-\d{5,}$/.test(patientCode.trim().toUpperCase()) && /^01[3-9]\d{8}$/.test(digits);
+}
 
-  if (state.step === 'request') {
-    return (
-      <div>
-        <Steps lang={lang} step={1} />
-        <form key={state.attempt} action={formAction} className="space-y-4" noValidate>
-          <Message lang={lang} state={state} />
+/**
+ * Steps 1 and 2 share one form: the details part is hidden (not removed) while
+ * the channel is chosen, so all three values are sent together.
+ */
+function RequestForm({ lang, state, formAction }: { lang: Lang; state: PortalState; formAction: (data: FormData) => void }) {
+  const [part, setPart] = useState<'details' | 'channel'>('details');
+  const [localError, setLocalError] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const next = () => {
+    const form = formRef.current;
+    if (!form) return;
+    const data = new FormData(form);
+    if (!looksValid(String(data.get('patientCode') ?? ''), String(data.get('phone') ?? ''))) {
+      setLocalError(true);
+      form.querySelector<HTMLInputElement>('#patientCode')?.focus();
+      return;
+    }
+    setLocalError(false);
+    setPart('channel');
+  };
+
+  useEffect(() => {
+    if (part === 'channel') formRef.current?.querySelector<HTMLInputElement>('input[name="channel"]:checked')?.focus();
+  }, [part]);
+
+  return (
+    <div>
+      <Steps lang={lang} step={part === 'details' ? 1 : 2} />
+      <form
+        ref={formRef}
+        action={formAction}
+        onSubmit={(e) => {
+          // Enter in the details part moves on instead of sending.
+          if (part === 'details') {
+            e.preventDefault();
+            next();
+          }
+        }}
+        className="space-y-4"
+        noValidate
+      >
+        {part === 'details' && localError ? (
+          <p role="alert" className="rounded-md border border-danger-line bg-danger-bg px-4 py-3 text-sm text-danger">
+            {t(lang, 'portal.invalidInput')}
+          </p>
+        ) : (
+          part === 'details' && <Message lang={lang} state={state} />
+        )}
+
+        <div hidden={part !== 'details'} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="patientCode" className={labelClass}>
               {t(lang, 'portal.patientId')}
@@ -90,6 +136,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
               spellCheck={false}
               placeholder="MD-2026-00012"
               aria-describedby="patientCode-hint"
+              aria-invalid={localError || undefined}
               className={`${filledInputClass} tabular font-mono tracking-wide uppercase`}
             />
             <p id="patientCode-hint" className="text-[0.8rem] text-ink-muted">
@@ -100,35 +147,72 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
             <label htmlFor="phone" className={labelClass}>
               {t(lang, 'portal.phone')}
             </label>
-            <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01712345678" aria-describedby="phone-hint" className={`${filledInputClass} tabular`} />
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="01712345678"
+              aria-describedby="phone-hint"
+              aria-invalid={localError || undefined}
+              className={`${filledInputClass} tabular`}
+            />
             <p id="phone-hint" className="text-[0.8rem] text-ink-muted">
               {t(lang, 'portal.phoneHint')}
             </p>
           </div>
+          <button type="button" onClick={next} className={buttonClass({ variant: 'dark', size: 'lg', full: true, pill: true })}>
+            {t(lang, 'portal.continue')}
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+
+        <div hidden={part !== 'channel'} className="space-y-4">
           <fieldset className="space-y-2">
             <legend className={`${labelClass} mb-1.5`}>{t(lang, 'portal.channel')}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2">
               {(['sms_demo', 'email'] as const).map((ch) => {
                 const Icon = ch === 'sms_demo' ? Smartphone : Mail;
                 return (
                   <label key={ch} className={choiceClass}>
                     <input type="radio" name="channel" value={ch} defaultChecked={ch === 'sms_demo'} className="sr-only" />
-                    <Icon aria-hidden="true" className="size-[1.1rem] shrink-0 text-primary" />
-                    <span className="text-sm leading-snug font-medium text-ink">{t(lang, ch === 'sms_demo' ? 'portal.channelSms' : 'portal.channelEmail')}</span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-soft text-primary">
+                      <Icon aria-hidden="true" className="size-[1.1rem]" />
+                    </span>
+                    <span className="text-[0.95rem] leading-snug font-medium text-ink">{t(lang, ch === 'sms_demo' ? 'portal.channelSms' : 'portal.channelEmail')}</span>
                   </label>
                 );
               })}
             </div>
           </fieldset>
           <Submit intent="request" label={t(lang, 'portal.sendCode')} pending={t(lang, 'portal.sending')} />
-        </form>
-      </div>
-    );
+          <button
+            type="button"
+            onClick={() => setPart('details')}
+            className="mx-auto flex min-h-9 items-center gap-1.5 text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {t(lang, 'portal.back')}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/** OTP login: details -> delivery channel -> code. All checks happen in the Server Action. */
+export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState }) {
+  const [state, formAction] = useActionState<PortalState, FormData>(portalAction, initial);
+  const wait = useSecondsUntil(state.resendAt);
+
+  if (state.step === 'request') {
+    return <RequestForm key={state.attempt} lang={lang} state={state} formAction={formAction} />;
   }
 
   return (
     <div>
-      <Steps lang={lang} step={2} />
+      <Steps lang={lang} step={3} />
       <div className="space-y-5">
         <div role="status">
           <p className="font-medium text-ink">{t(lang, 'portal.sentGeneric')}</p>

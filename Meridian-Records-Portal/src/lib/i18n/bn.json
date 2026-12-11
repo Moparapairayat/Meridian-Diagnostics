@@ -102,5 +102,8 @@
   "portal.formIntro": "আপনার ফোন বা ইমেইলে একটি এককালীন কোড পাঠানো হবে।",
   "portal.mockTitle": "ল্যাব রিপোর্ট",
   "portal.mockSigned": "প্যাথলজিস্টের স্বাক্ষরিত",
-  "portal.mockVerified": "যাচাইকৃত"
+  "portal.mockVerified": "যাচাইকৃত",
+  "portal.stepChannel": "কোড পাঠানো",
+  "portal.continue": "এগিয়ে যান",
+  "portal.back": "পিছনে যান"
 }
