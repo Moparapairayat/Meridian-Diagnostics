@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   graphql_public: {
     Tables: {
@@ -44,6 +44,7 @@ export type Database = {
           id: number
           require_manager_mfa: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: number
           require_manager_mfa?: boolean
@@ -61,18 +62,19 @@ export type Database = {
           actor_role: string
           at: string
           branch_id: string | null
-          details: Json
+          details: NonNullable<Json>
           id: number
           record_id: string | null
           table_name: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           actor_role: string
           at?: string
           branch_id?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           record_id?: string | null
           table_name?: string | null
@@ -83,7 +85,7 @@ export type Database = {
           actor_role?: string
           at?: string
           branch_id?: string | null
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           record_id?: string | null
           table_name?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           id?: string
@@ -116,6 +119,7 @@ export type Database = {
           order_id: string
           paid: boolean
         }
+        ComputedFields: never
         Insert: {
           amount_bdt: number
           created_at?: string
@@ -155,6 +159,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           body_bn: string
           body_en: string
@@ -207,6 +212,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           channel: string
           created_at?: string
@@ -250,6 +256,7 @@ export type Database = {
           sample_barcode: string
           test_code: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -296,6 +303,7 @@ export type Database = {
           retest_reason: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           branch_id: string
           collected_at?: string | null
@@ -363,6 +371,7 @@ export type Database = {
           registered_branch_id: string
           sex: string
         }
+        ComputedFields: never
         Insert: {
           age_years: number
           consent_given_at?: string
@@ -412,6 +421,7 @@ export type Database = {
           locked_until: string
           patient_id: string
         }
+        ComputedFields: never
         Insert: {
           locked_until: string
           patient_id: string
@@ -442,6 +452,7 @@ export type Database = {
           patient_id: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           channel: string
@@ -486,6 +497,7 @@ export type Database = {
           verify_code: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           amend_reason?: string | null
           id?: string
@@ -533,6 +545,7 @@ export type Database = {
           unit: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           analyte: string
           correction_reason?: string | null
@@ -580,6 +593,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           branch_id: string
@@ -616,6 +630,7 @@ export type Database = {
           test_code: string
           unit: string
         }
+        ComputedFields: never
         Insert: {
           analyte: string
           decimals?: number
@@ -654,6 +669,7 @@ export type Database = {
           price_bdt: number
           specimen: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           code: string

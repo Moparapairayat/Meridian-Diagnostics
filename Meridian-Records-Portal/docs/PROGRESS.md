@@ -60,7 +60,7 @@
 ## Phase 1: Database (2026-11-09)
 
 ### Built
-- Supabase project `meridian-records-portal`, region Singapore (`ap-southeast-1`), ref `rbmxgscplkgnixxympav`. `supabase/config.toml` from `supabase init`. Linked, and the migrations below were applied with `supabase db push --remote`.
+- Supabase project `meridian-records-portal`, region Singapore (`ap-southeast-1`), ref `gjceaigrkihncalsdtdh` (moved to a new Supabase account on 2026-12-11, after the old free project was paused; migrations re-applied and data re-seeded). `supabase/config.toml` from `supabase init`. Linked, and the migrations below were applied with `supabase db push --remote`.
 - Migrations in `supabase/migrations/`:
   - `20261109100000_schema.sql`: the `private` schema and all 16 tables from SPEC §6.
     - Check constraints for roles, statuses, channels, languages, sex, the Bangladeshi phone format, the Latin-only `full_name` and the verify-code format.
