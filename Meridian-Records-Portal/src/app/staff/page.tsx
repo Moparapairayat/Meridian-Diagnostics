@@ -166,7 +166,7 @@ export default async function StaffHomePage({ searchParams }: PageProps<'/staff'
         <Panel id="branches-h" title="Orders today by branch" action={<span className="tabular text-xs text-ink-muted">{o.ordersToday} in total</span>}>
           <ul className="space-y-3.5">
             {o.branchesToday.map((b) => (
-              <BarRow key={b.code} label={b.name} value={b.orders} max={branchMax} accent={b.code === staff.branchCode ? 'teal' : 'blue'} />
+              <BarRow key={b.code} label={b.name} value={b.orders} max={branchMax} accent={b.code === staff.branchCode ? 'teal' : 'amber'} />
             ))}
           </ul>
           <p className="mt-4 text-xs text-ink-muted">Your branch is highlighted in teal.</p>

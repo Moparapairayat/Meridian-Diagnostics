@@ -28,6 +28,10 @@
   --color-primary-soft: #e6f1f0;
   --color-primary-ink: #0a5559;
   --color-clay: #9a4f23;
+  /* Logo gold. Decorative only (marks, bars, icon tiles); never for text on white. */
+  --color-brand-gold: #e8b038;
+  --color-gold-soft: #fcf2da;
+  --color-gold-ink: #7a4f00;
 
   --color-focus: #1b5fa8;
 
@@ -121,8 +125,23 @@ body {
   line-height: 1.55;
 }
 
+/* Brand signature: a short gold bar before small uppercase labels. */
+@utility eyebrow-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  &::before {
+    content: "";
+    flex: none;
+    width: 1.25rem;
+    height: 3px;
+    border-radius: 9999px;
+    background: var(--color-brand-gold);
+  }
+}
+
 ::selection {
-  background: #cfe6e4;
+  background: #f8e2ad;
   color: var(--color-ink);
 }
 

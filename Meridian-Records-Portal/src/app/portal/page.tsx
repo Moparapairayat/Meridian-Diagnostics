@@ -40,7 +40,7 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
         </span>
       }
     >
-      <p className="text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'portal.title')}</p>
+      <p className="eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'portal.title')}</p>
       <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{t(lang, 'portal.formTitle')}</h1>
       <p className="mt-2 text-[0.95rem] text-ink-muted">{t(lang, 'portal.formIntro')}</p>
 

@@ -27,6 +27,7 @@ const TEXT_PAIRS: [fg: string, bg: string][] = [
   ['primary', 'canvas'], ['primary', 'surface'], ['primary-ink', 'primary-soft'],
   ['primary-fg', 'primary'], ['primary-fg', 'primary-hover'],
   ['clay', 'canvas'], ['clay', 'surface'],
+  ['gold-ink', 'gold-soft'], ['gold-ink', 'surface'],
   ['success', 'success-bg'], ['success', 'surface'],
   ['warning-fg', 'warning-bg'],
   ['danger', 'danger-bg'], ['danger', 'surface'],

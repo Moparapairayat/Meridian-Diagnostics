@@ -24,7 +24,7 @@ export function AuthCard({
         cta: { href: '/portal', label: 'Patient portal' },
       }}
     >
-      <p className="text-xs font-semibold tracking-widest text-primary uppercase">{eyebrow}</p>
+      <p className="eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{eyebrow}</p>
       <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{title}</h1>
       {intro && <p className="mt-1.5 text-[0.95rem] text-ink-muted">{intro}</p>}
       <div className="mt-6">{children}</div>

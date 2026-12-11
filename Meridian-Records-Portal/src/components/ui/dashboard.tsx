@@ -8,7 +8,7 @@ export type Accent = 'teal' | 'amber' | 'blue' | 'green' | 'clay' | 'rose';
 
 const ACCENT: Record<Accent, { chip: string; bar: string; text: string }> = {
   teal: { chip: 'bg-primary-soft text-primary', bar: 'bg-primary', text: 'text-primary-ink' },
-  amber: { chip: 'bg-warning-bg text-[#a25c10]', bar: 'bg-[#d08a2b]', text: 'text-warning-fg' },
+  amber: { chip: 'bg-gold-soft text-gold-ink', bar: 'bg-brand-gold', text: 'text-gold-ink' },
   blue: { chip: 'bg-info-bg text-info', bar: 'bg-[#3b78b0]', text: 'text-info' },
   green: { chip: 'bg-success-bg text-success', bar: 'bg-[#2f8a5b]', text: 'text-success' },
   clay: { chip: 'bg-[#f7ece4] text-clay', bar: 'bg-[#b8703f]', text: 'text-clay' },

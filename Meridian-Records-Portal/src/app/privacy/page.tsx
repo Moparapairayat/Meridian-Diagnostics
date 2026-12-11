@@ -16,7 +16,7 @@ export default async function PrivacyPage() {
       <PortalHeader lang={lang} />
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 px-5 pt-10 pb-16 sm:px-8">
         <header className="animate-fade-up">
-          <p className="tabular text-xs font-semibold tracking-widest text-primary uppercase">{content.updated}</p>
+          <p className="tabular eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{content.updated}</p>
           <h1 className="mt-2 font-display text-[2.3rem] leading-tight font-semibold tracking-[-0.02em] text-ink sm:text-[2.7rem]">{content.title}</h1>
         </header>
         <p className="mt-6 flex items-start gap-3 rounded-lg border border-[#c3d7ea] bg-info-bg px-4 py-3.5 text-[0.95rem] text-info">

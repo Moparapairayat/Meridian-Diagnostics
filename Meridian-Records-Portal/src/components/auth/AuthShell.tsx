@@ -26,7 +26,7 @@ function Hero({ copy, scene, bn }: { copy: HeroCopy; scene: 'staff' | 'patient';
 
         <div className="absolute inset-x-0 bottom-0 p-8 text-white">
           <p aria-hidden="true" className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/25 backdrop-blur-md">
-            <ShieldCheck className="size-4" />
+            <ShieldCheck className="size-4 text-brand-gold" />
             {scene === 'staff' ? 'Every access is recorded' : bn ? 'হোয়াটসঅ্যাপ নয়, নিরাপদ পোর্টাল' : 'No WhatsApp. A secure portal.'}
           </p>
           <h2 className="max-w-md font-display text-[1.7rem] leading-[1.15] font-semibold tracking-[-0.015em] text-balance">{copy.headline}</h2>
@@ -62,15 +62,14 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-1 items-center justify-center bg-[#efebe5] sm:p-5">
-      <div className="grid w-full overflow-hidden bg-surface max-sm:min-h-dvh sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[34rem] lg:max-w-[60rem] lg:grid-cols-[23.5rem_1fr]">
+    <div className="relative flex min-h-dvh flex-1 flex-col items-center justify-center bg-[#efebe5] sm:p-5">
+      {/* Page-level controls (the language switch) sit outside the card, top right. */}
+      {topRight && <div className="z-10 flex w-full justify-end bg-surface px-4 pt-4 sm:absolute sm:top-5 sm:right-5 sm:w-auto sm:bg-transparent sm:p-0">{topRight}</div>}
+      <div className="grid w-full overflow-hidden bg-surface max-sm:flex-1 sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[34rem] lg:max-w-[60rem] lg:grid-cols-[23.5rem_1fr]">
         <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-5 py-6 sm:px-9 sm:py-7">
-          <div className="flex flex-col gap-3">
-            {topRight && <div className="flex justify-end">{topRight}</div>}
-            <Link href="/portal" className="self-start rounded-lg">
-              <Logo className="h-20 w-auto sm:h-22" priority />
-            </Link>
-          </div>
+          <Link href="/portal" className="self-start rounded-lg">
+            <Logo className="h-20 w-auto sm:h-22" priority />
+          </Link>
           <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-8 pb-6 sm:justify-center sm:py-5">
             <div className="animate-fade-up">{children}</div>
           </div>

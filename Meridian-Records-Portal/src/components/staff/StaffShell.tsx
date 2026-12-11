@@ -200,7 +200,7 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
               {date} · Dhaka
             </span>
             <span className="flex items-center gap-2.5">
-              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink ring-2 ring-surface">
+              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-gold-soft text-sm font-bold text-gold-ink ring-2 ring-brand-gold/60">
                 {initialsOf(user.fullName)}
               </span>
               <span className="hidden leading-tight sm:block">

@@ -29,7 +29,7 @@ export default async function VerifyPage({ params }: PageProps<'/verify/[code]'>
     <>
       <PortalHeader lang={lang} />
       <main id="main" tabIndex={-1} className="mx-auto w-full max-w-xl flex-1 px-5 pt-10 pb-16 sm:px-8">
-        <p className="text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'verify.title')}</p>
+        <p className="eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'verify.title')}</p>
         <h1 className="mt-2 font-display text-[2rem] leading-tight font-semibold tracking-[-0.015em] text-ink">
           {t(lang, 'verify.code')}{' '}
           <span className="tabular font-mono text-[1.6rem] tracking-wide text-primary-ink">{VERIFY_CODE_RE.test(code) ? code : '—'}</span>
