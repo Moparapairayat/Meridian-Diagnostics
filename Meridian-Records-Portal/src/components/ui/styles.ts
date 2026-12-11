@@ -10,12 +10,12 @@ const BASE =
   'active:translate-y-px disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-[1.1em] [&_svg]:shrink-0';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover',
-  secondary: 'border border-line-strong bg-surface text-ink shadow-xs hover:border-ink-muted hover:bg-canvas',
+  primary: 'bg-primary text-primary-fg shadow-xs hover:bg-brand-gold hover:text-ink',
+  secondary: 'border border-line-strong bg-surface text-ink shadow-xs hover:border-brand-gold hover:bg-gold-soft',
   ghost: 'text-ink-2 hover:bg-sunken hover:text-ink',
   soft: 'bg-primary-soft text-primary-ink hover:bg-[#d7eae8]',
   danger: 'bg-danger text-white shadow-xs hover:bg-[#931c13]',
-  dark: 'bg-ink text-white shadow-sm hover:bg-[#1a3d48]',
+  dark: 'bg-ink text-white shadow-sm hover:bg-brand-gold hover:text-ink',
 };
 
 const SIZES: Record<ButtonSize, string> = {

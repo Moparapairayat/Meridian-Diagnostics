@@ -19,8 +19,8 @@ export interface HeroCopy {
 
 function Hero({ copy, scene, bn }: { copy: HeroCopy; scene: 'staff' | 'patient'; bn: boolean }) {
   return (
-    <aside className="hidden p-2.5 lg:block">
-      <div className="relative h-full overflow-hidden rounded-[22px] bg-[#0f3a4a]">
+    <aside className="relative hidden lg:block">
+      <div className="absolute inset-0 overflow-hidden bg-[#0f3a4a]">
         <Image src={labPhoto} alt="" fill placeholder="blur" sizes="(min-width: 64rem) 1200px, 1px" className="object-cover object-[60%_50%]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_24_36/0.05)_0%,rgb(6_24_36/0.15)_40%,rgb(6_24_36/0.82)_100%)]" />
 
@@ -34,7 +34,7 @@ function Hero({ copy, scene, bn }: { copy: HeroCopy; scene: 'staff' | 'patient';
           {copy.cta && (
             <Link
               href={copy.cta.href}
-              className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#10304a] shadow-sm transition-colors hover:bg-[#e8eef3]"
+              className="mt-5 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#10304a] shadow-sm transition-colors hover:bg-brand-gold"
             >
               {copy.cta.label}
               <ChevronRight aria-hidden="true" className="size-4" />
