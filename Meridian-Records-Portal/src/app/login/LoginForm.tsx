@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useActionState, useRef } from 'react';
-import { ChevronRight, FileText, UsersRound } from 'lucide-react';
+import { ChevronRight, UsersRound } from 'lucide-react';
 import { IconInput, PasswordInput } from '@/components/ui/IconInput';
 import { Alert } from '@/components/ui/primitives';
 import { SubmitButton } from '@/components/ui/SubmitButton';
-import { buttonClass, labelClass } from '@/components/ui/styles';
+import { labelClass } from '@/components/ui/styles';
 import { login, type LoginState } from './actions';
 
 export interface DemoAccount {
@@ -26,8 +26,8 @@ export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?:
   };
 
   return (
-    <div className="space-y-6">
-      <form action={formAction} className="space-y-5" noValidate>
+    <div className="space-y-5">
+      <form action={formAction} className="space-y-4" noValidate>
         {state.error && <Alert tone="danger">{state.error}</Alert>}
         <input type="hidden" name="next" value={next} />
         <div className="space-y-1.5">
@@ -55,7 +55,7 @@ export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?:
           </label>
           <PasswordInput filled id="password" name="password" autoComplete="current-password" required aria-invalid={state.error ? true : undefined} />
         </div>
-        <div className="space-y-4 pt-2">
+        <div className="space-y-3 pt-1">
           <SubmitButton pendingText="Signing in…" variant="dark" pill>
             Sign in
           </SubmitButton>
@@ -67,19 +67,10 @@ export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?:
         </div>
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-ink-muted">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <Link href="/portal" className={buttonClass({ variant: 'secondary', size: 'lg', full: true, pill: true })}>
-        <FileText aria-hidden="true" />
-        Open the patient portal
-      </Link>
 
       {demoAccounts && demoAccounts.length > 0 && (
         <details className="group rounded-lg border border-line bg-surface shadow-xs">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
             <UsersRound aria-hidden="true" className="size-4 text-primary" />
             Demo accounts
             <span className="ml-auto text-xs font-normal text-ink-muted">Email only</span>

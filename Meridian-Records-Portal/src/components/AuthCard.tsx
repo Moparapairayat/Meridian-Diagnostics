@@ -25,10 +25,10 @@ export function AuthCard({
       }}
     >
       <p className="text-xs font-semibold tracking-widest text-primary uppercase">{eyebrow}</p>
-      <h1 className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{title}</h1>
-      {intro && <p className="mt-2 text-[0.95rem] text-ink-muted">{intro}</p>}
-      <div className="mt-8">{children}</div>
-      <div className="mt-8 text-sm text-ink-muted">
+      <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+      {intro && <p className="mt-1.5 text-[0.95rem] text-ink-muted">{intro}</p>}
+      <div className="mt-6">{children}</div>
+      <div className="mt-5 text-center text-sm text-ink-muted">
         {footer ?? (
           <Link href="/portal" className="inline-flex min-h-6 items-center gap-1 hover:text-ink">
             Looking for your report? <span className="font-semibold text-ink underline underline-offset-4">Patient portal</span>

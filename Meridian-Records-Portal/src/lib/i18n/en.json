@@ -19,7 +19,7 @@
   "privacy.title": "Privacy notice",
   "portal.intro": "Download your test reports securely with a one-time code.",
   "portal.patientId": "Patient ID",
-  "portal.patientIdHint": "Printed on your registration slip, for example MD-2026-00012.",
+  "portal.patientIdHint": "Printed on your registration slip.",
   "portal.phone": "Mobile number",
   "portal.phoneHint": "The 11-digit number you gave at registration.",
   "portal.channel": "Send the code by",

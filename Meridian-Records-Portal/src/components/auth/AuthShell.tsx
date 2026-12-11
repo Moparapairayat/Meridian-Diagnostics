@@ -161,16 +161,16 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-1 items-center justify-center bg-[#efebe5] sm:p-6 lg:p-10">
-      <div className="grid w-full max-w-[60rem] overflow-hidden bg-surface max-sm:min-h-dvh sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[38rem] lg:grid-cols-[23.5rem_1fr]">
-      <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-6 py-7 sm:px-9 sm:py-7">
+    <div className="flex min-h-dvh flex-1 items-center justify-center bg-[#efebe5] sm:p-5">
+      <div className="grid w-full overflow-hidden sm:max-w-[30rem] lg:max-w-[60rem] bg-surface max-sm:min-h-dvh sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[34rem] lg:grid-cols-[23.5rem_1fr]">
+      <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-5 py-6 sm:px-9 sm:py-7">
         <div className="flex items-center justify-between gap-3">
           <Link href="/portal" className="rounded-lg">
             <Logo subtitle={bn ? 'ডায়াগনস্টিকস' : 'Diagnostics'} />
           </Link>
           {topRight}
         </div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-6">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-8 pb-6 sm:justify-center sm:py-5">
           <div className="animate-fade-up">{children}</div>
         </div>
         <div className="mx-auto w-full max-w-sm text-center text-xs leading-relaxed text-ink-muted">

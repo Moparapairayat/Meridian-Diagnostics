@@ -41,10 +41,10 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
       }
     >
       <p className="text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'portal.title')}</p>
-      <h1 className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{t(lang, 'portal.formTitle')}</h1>
+      <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{t(lang, 'portal.formTitle')}</h1>
       <p className="mt-2 text-[0.95rem] text-ink-muted">{t(lang, 'portal.formIntro')}</p>
 
-      <div className="mt-8 space-y-5">
+      <div className="mt-6 space-y-5">
         {params.signedout === '1' && <Alert tone="info">{t(lang, 'portal.signedOut')}</Alert>}
         {params.expired === '1' && <Alert tone="info">{t(lang, 'portal.expired')}</Alert>}
         <PortalFlow
@@ -55,7 +55,7 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
 
       <Link
         href="/portal/preparation"
-        className="group mt-8 flex min-h-14 items-center gap-3 rounded-lg border border-line bg-canvas px-4 transition-colors hover:border-line-strong lg:hidden"
+        className="group mt-6 flex min-h-14 items-center gap-3 rounded-lg border border-line bg-canvas px-4 transition-colors hover:border-line-strong lg:hidden"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary-soft text-primary">
           <ClipboardList aria-hidden="true" className="size-4" />

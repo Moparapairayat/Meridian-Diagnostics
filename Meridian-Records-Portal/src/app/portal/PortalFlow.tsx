@@ -44,7 +44,7 @@ function useSecondsUntil(at?: number): number {
 function Steps({ lang, step }: { lang: Lang; step: 1 | 2 }) {
   const items = [t(lang, 'portal.stepDetails'), t(lang, 'portal.stepCode')];
   return (
-    <ol className="mb-6 flex items-center gap-3 text-sm" aria-label={`${t(lang, 'portal.stepOf')} ${step} / 2`}>
+    <ol className="mb-5 flex items-center gap-3 text-sm" aria-label={`${t(lang, 'portal.stepOf')} ${step} / 2`}>
       {items.map((label, i) => {
         const n = (i + 1) as 1 | 2;
         const active = n === step;
@@ -76,7 +76,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
     return (
       <div>
         <Steps lang={lang} step={1} />
-        <form key={state.attempt} action={formAction} className="space-y-5" noValidate>
+        <form key={state.attempt} action={formAction} className="space-y-4" noValidate>
           <Message lang={lang} state={state} />
           <div className="space-y-1.5">
             <label htmlFor="patientCode" className={labelClass}>
@@ -92,7 +92,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
               aria-describedby="patientCode-hint"
               className={`${filledInputClass} tabular font-mono tracking-wide uppercase`}
             />
-            <p id="patientCode-hint" className="text-sm text-ink-muted">
+            <p id="patientCode-hint" className="text-[0.8rem] text-ink-muted">
               {t(lang, 'portal.patientIdHint')}
             </p>
           </div>
@@ -101,7 +101,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
               {t(lang, 'portal.phone')}
             </label>
             <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01712345678" aria-describedby="phone-hint" className={`${filledInputClass} tabular`} />
-            <p id="phone-hint" className="text-sm text-ink-muted">
+            <p id="phone-hint" className="text-[0.8rem] text-ink-muted">
               {t(lang, 'portal.phoneHint')}
             </p>
           </div>
@@ -113,8 +113,8 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
                 return (
                   <label key={ch} className={choiceClass}>
                     <input type="radio" name="channel" value={ch} defaultChecked={ch === 'sms_demo'} className="sr-only" />
-                    <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                    <span className="text-[0.95rem] font-medium text-ink">{t(lang, ch === 'sms_demo' ? 'portal.channelSms' : 'portal.channelEmail')}</span>
+                    <Icon aria-hidden="true" className="size-[1.1rem] shrink-0 text-primary" />
+                    <span className="text-sm leading-snug font-medium text-ink">{t(lang, ch === 'sms_demo' ? 'portal.channelSms' : 'portal.channelEmail')}</span>
                   </label>
                 );
               })}

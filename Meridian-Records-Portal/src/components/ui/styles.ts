@@ -61,7 +61,7 @@ export const checkboxClass = 'size-5 shrink-0 accent-primary';
 
 /** Soft filled input used on the sign-in screens. */
 export const filledInputClass =
-  'block w-full min-h-12 rounded-md border border-transparent bg-[#f1eee9] px-4 py-3 text-base text-ink ' +
+  'block w-full min-h-11 rounded-md border border-transparent bg-[#f1eee9] px-4 py-2.5 text-base text-ink ' +
   'placeholder:text-ink-muted/80 transition-[background-color,border-color,box-shadow] duration-150 ' +
   'hover:bg-[#ece8e2] focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/15 ' +
   'focus-visible:outline-none aria-[invalid=true]:border-danger';
