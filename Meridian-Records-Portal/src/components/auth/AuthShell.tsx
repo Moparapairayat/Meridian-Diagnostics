@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ChevronRight, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { DnaHelix } from './DnaHelix';
 import labPhoto from '../../../public/images/auth-lab.jpg';
 
 /*
@@ -63,6 +64,9 @@ export function AuthShell({
 }) {
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col items-center justify-center bg-[#efebe5] sm:p-5">
+      {/* Decorative DNA helices in the empty space either side of the card (wide screens only). */}
+      <DnaHelix className="absolute top-1/2 left-[calc((100%_-_60rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex" />
+      <DnaHelix turnSeconds={7.5} className="absolute top-1/2 right-[calc((100%_-_60rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex" />
       {/* Page-level controls (the language switch) sit outside the card, top right. */}
       {topRight && <div className="z-10 flex w-full justify-end bg-surface px-4 pt-4 sm:absolute sm:top-5 sm:right-5 sm:w-auto sm:bg-transparent sm:p-0">{topRight}</div>}
       <div className="grid w-full overflow-hidden bg-surface max-sm:flex-1 sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[34rem] lg:max-w-[60rem] lg:grid-cols-[23.5rem_1fr]">

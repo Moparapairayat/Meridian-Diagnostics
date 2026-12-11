@@ -204,3 +204,80 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
   }
 }
+
+/*
+ * DNA helix behind the sign-in card (decorative). Each rung holds two dots
+ * moving on opposite sine paths, plus a bar whose width follows them. The
+ * per-rung negative delay twists the ladder. Pure CSS, no JavaScript.
+ */
+.helix {
+  --a: 30px; /* half the helix width */
+  --t: 6s; /* one full turn */
+  /* display is left to Tailwind (hidden / xl:flex) so breakpoints work */
+  gap: 14px;
+  mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+.helix-rung {
+  position: relative;
+  width: calc(var(--a) * 2 + 10px);
+  height: 10px;
+}
+.helix-dot,
+.helix-bar {
+  position: absolute;
+  left: 50%;
+  animation-duration: var(--t);
+  animation-iteration-count: infinite;
+  animation-delay: var(--d);
+}
+.helix-dot {
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 9999px;
+  animation-name: helix-x, helix-depth;
+}
+.helix-dot.is-a {
+  background: var(--color-primary);
+}
+.helix-dot.is-b {
+  background: var(--color-brand-gold);
+  animation-delay: calc(var(--d) - var(--t) / 2);
+}
+.helix-bar {
+  top: 4px;
+  width: calc(var(--a) * 2);
+  height: 2px;
+  margin-left: calc(var(--a) * -1);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(13 107 112 / 0.35), rgb(232 176 56 / 0.45));
+  animation-name: helix-bar;
+}
+/* Sine motion: speed up towards the centre (ease-in), slow down at the edges (ease-out). */
+@keyframes helix-x {
+  0% { transform: translateX(calc(var(--a) * -1)); animation-timing-function: ease-in; }
+  25% { transform: translateX(0); animation-timing-function: ease-out; }
+  50% { transform: translateX(var(--a)); animation-timing-function: ease-in; }
+  75% { transform: translateX(0); animation-timing-function: ease-out; }
+  100% { transform: translateX(calc(var(--a) * -1)); }
+}
+/* Front of the turn is larger and stronger, the back smaller and faint. */
+@keyframes helix-depth {
+  0%, 50%, 100% { opacity: 0.7; scale: 0.85; }
+  25% { opacity: 1; scale: 1.15; }
+  75% { opacity: 0.3; scale: 0.6; }
+}
+@keyframes helix-bar {
+  0%, 50%, 100% { transform: scaleX(1); animation-timing-function: ease-in; }
+  25%, 75% { transform: scaleX(0); animation-timing-function: ease-out; }
+}
+/* Reduced motion: hold a still, twisted helix instead of collapsing it. */
+@media (prefers-reduced-motion: reduce) {
+  .helix-dot,
+  .helix-bar {
+    animation-duration: var(--t) !important;
+    animation-iteration-count: infinite !important;
+    animation-play-state: paused !important;
+  }
+}
