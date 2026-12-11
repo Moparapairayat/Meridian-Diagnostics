@@ -485,3 +485,9 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - With demo mode off, or if the lookup fails or takes longer than 1.2 s, the form is empty as before.
 - `DEMO_INBOX` must also be set on Vercel for the prefill to work there.
 - The second demo patient (English) can still be typed in by hand; their code is printed by `npm run seed`.
+
+## Staff overview redesign (2026-12-11)
+- `/staff` now follows a card dashboard layout in the light "Calm Clinical" theme: four gradient stat tiles (teal, gold, coral, deep teal), an "Order activity" line chart of orders per day for the last 14 days (hover or arrow keys show each day; a hidden table carries the numbers for screen readers), an "Order pipeline" ring chart with a legend, a Mon–Sun strip with orders per day, the role's next four queue items, orders today by branch, and the latest orders table.
+- Sidebar: General / Work / Reference sections, gold count badges on Collection, Lab worklist and Review, and a Log out row. Top bar: "Hello, <name>" greeting and a rounded search link.
+- Only counts, codes, names and statuses are shown; no result values (data minimisation). Revenue, appointments and doctor lists from the reference design were left out because they are outside the spec.
+- How to test: sign in as each demo role and open `/staff` at 360 px, 1024 px and 1440 px; check there is no sideways scroll, the badges match the worklists, and arrow keys move the chart marker.

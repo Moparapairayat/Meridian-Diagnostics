@@ -58,7 +58,7 @@ function splitNav(items: readonly NavItem[]) {
   };
 }
 
-function NavLinks({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?: () => void }) {
+function NavLinks({ items, counts = {}, onNavigate }: { items: readonly NavItem[]; counts?: Record<string, number>; onNavigate?: () => void }) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/staff' ? pathname === '/staff' : pathname === href || pathname.startsWith(`${href}/`));
   return (
@@ -72,12 +72,22 @@ function NavLinks({ items, onNavigate }: { items: readonly NavItem[]; onNavigate
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
-              className={`group flex min-h-11 items-center gap-3 rounded-md px-3.5 text-[0.95rem] font-medium transition-colors ${
-                active ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-canvas hover:text-ink'
+              className={`group flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[0.95rem] font-medium transition-colors ${
+                active ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-primary-soft hover:text-ink'
               }`}
             >
               <Icon aria-hidden="true" className={`size-[1.15rem] shrink-0 ${active ? 'text-white' : 'text-ink-muted group-hover:text-primary'}`} />
               {item.label}
+              {counts[item.href] ? (
+                <span
+                  className={`tabular ml-auto grid min-w-6 place-items-center rounded-full px-1.5 py-0.5 text-xs font-bold ${
+                    active ? 'bg-white text-primary-ink' : 'bg-brand-gold text-ink'
+                  }`}
+                >
+                  {counts[item.href]}
+                  <span className="sr-only"> waiting</span>
+                </span>
+              ) : null}
             </Link>
           </li>
         );
@@ -86,29 +96,53 @@ function NavLinks({ items, onNavigate }: { items: readonly NavItem[]; onNavigate
   );
 }
 
-function SidebarBody({ items, user, onNavigate }: { items: readonly NavItem[]; user: ShellUser; onNavigate?: () => void }) {
+function NavSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-5">
+      <p className="mb-2 px-3.5 text-xs font-semibold tracking-wide text-ink-muted">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+function SidebarBody({
+  items,
+  user,
+  counts,
+  onNavigate,
+}: {
+  items: readonly NavItem[];
+  user: ShellUser;
+  counts: Record<string, number>;
+  onNavigate?: () => void;
+}) {
   const { work, reference } = splitNav(items);
   return (
     <>
       <nav aria-label="Staff" className="flex-1 overflow-y-auto">
-        <NavLinks items={work} onNavigate={onNavigate} />
+        <NavSection title="General">
+          <NavLinks items={work.slice(0, 1)} counts={counts} onNavigate={onNavigate} />
+        </NavSection>
+        <NavSection title="Work">
+          <NavLinks items={work.slice(1)} counts={counts} onNavigate={onNavigate} />
+        </NavSection>
         {reference.length > 0 && (
-          <>
-            <hr className="my-5 border-line" />
-            <NavLinks items={reference} onNavigate={onNavigate} />
-          </>
+          <NavSection title="Reference">
+            <NavLinks items={reference} counts={counts} onNavigate={onNavigate} />
+          </NavSection>
         )}
       </nav>
-      <div className="rounded-lg border border-[#cfe3e1] bg-primary-soft/60 p-4">
-        <p className="text-sm font-semibold text-ink">{user.branchName} branch</p>
-        <p className="mt-0.5 text-xs text-ink-2">Signed in as {user.roleLabel.toLowerCase()}. Sessions end after 15 minutes idle.</p>
-        <form action="/auth/signout" method="post" className="mt-3">
+      <div className="border-t border-line pt-4">
+        <p className="px-3.5 text-xs text-ink-muted">
+          {user.branchName} branch · signs out after 15 minutes idle
+        </p>
+        <form action="/auth/signout" method="post" className="mt-2">
           <button
             type="submit"
-            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-surface text-sm font-semibold text-ink-2 shadow-xs ring-1 ring-line transition-colors hover:text-ink hover:ring-line-strong"
+            className="group flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 text-[0.95rem] font-medium text-ink-2 transition-colors hover:bg-danger-bg hover:text-danger"
           >
-            <LogOut aria-hidden="true" className="size-4" />
-            Sign out
+            <LogOut aria-hidden="true" className="size-[1.15rem] text-ink-muted group-hover:text-danger" />
+            Log out
           </button>
         </form>
       </div>
@@ -123,7 +157,21 @@ const today = () =>
  * Staff frame: white sidebar (desktop) or slide-over menu (phone), a top bar
  * with search, date and the signed-in person, then the page.
  */
-export function StaffShell({ items, user, children }: { items: readonly NavItem[]; user: ShellUser; children: React.ReactNode }) {
+function firstName(full: string): string {
+  return /^Dr\.?\s/i.test(full) ? full.split(/\s+/).slice(0, 2).join(' ') : full.split(/\s+/)[0];
+}
+
+export function StaffShell({
+  items,
+  user,
+  counts = {},
+  children,
+}: {
+  items: readonly NavItem[];
+  user: ShellUser;
+  counts?: Record<string, number>;
+  children: React.ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -165,11 +213,11 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
         <Link href="/staff" className="mb-8 rounded-lg px-1.5">
           <Logo className="h-12 w-auto" />
         </Link>
-        <SidebarBody items={items} user={user} />
+        <SidebarBody items={items} user={user} counts={counts} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10 print:hidden">
+        <header className="sticky top-0 z-30 flex min-h-18 items-center gap-4 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10 print:hidden">
           <button
             ref={menuButton}
             type="button"
@@ -185,10 +233,17 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
             <Logo className="h-9 w-auto" />
           </Link>
 
+          <div className="hidden min-w-0 leading-tight lg:block">
+            <p className="truncate text-lg font-semibold text-ink">
+              Hello, {firstName(user.fullName)} <span aria-hidden="true">👋</span>
+            </p>
+            <p className="truncate text-xs text-ink-muted">Welcome to the Meridian staff workspace.</p>
+          </div>
+
           {canSearch && (
             <Link
               href="/staff/search"
-              className="hidden min-h-11 max-w-md flex-1 items-center gap-2.5 rounded-md border border-line bg-canvas px-3.5 text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink-2 md:flex"
+              className="mx-auto hidden min-h-11 w-full max-w-sm items-center gap-2.5 rounded-full border border-line bg-canvas px-4 text-sm text-ink-muted transition-colors hover:border-brand-gold hover:bg-gold-soft/60 hover:text-ink-2 md:flex"
             >
               <Search aria-hidden="true" className="size-4" />
               Search patients by ID, phone or name…
@@ -227,7 +282,7 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
                 <X aria-hidden="true" className="size-5" />
               </button>
             </div>
-            <SidebarBody items={items} user={user} onNavigate={() => setOpen(false)} />
+            <SidebarBody items={items} user={user} counts={counts} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}

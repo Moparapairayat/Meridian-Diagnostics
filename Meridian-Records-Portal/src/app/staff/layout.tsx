@@ -3,16 +3,23 @@ import { IdleTimeout } from '@/components/staff/IdleTimeout';
 import { StaffShell } from '@/components/staff/StaffShell';
 import { ROLE_LABELS, navFor } from '@/lib/auth/roles';
 import { requireStaff } from '@/lib/auth/staff';
+import { loadNavCounts } from '@/lib/staff/overview';
 
 export const metadata: Metadata = { title: { default: 'Staff', template: '%s · Staff · Meridian Records Portal' } };
+
+const QUEUE_SCREENS = new Set(['/staff/collection', '/staff/lab', '/staff/review']);
 
 /** Guard for every /staff page: active staff only, idle re-check on each request. */
 export default async function StaffLayout({ children }: LayoutProps<'/staff'>) {
   const staff = await requireStaff();
+  const items = navFor(staff.role);
+  // Badge counts only for roles that have a work queue screen.
+  const counts = items.some((i) => QUEUE_SCREENS.has(i.href)) ? await loadNavCounts() : {};
 
   return (
     <StaffShell
-      items={navFor(staff.role)}
+      items={items}
+      counts={counts}
       user={{ fullName: staff.fullName, roleLabel: ROLE_LABELS[staff.role], branchName: staff.branchName, branchCode: staff.branchCode }}
     >
       <IdleTimeout />

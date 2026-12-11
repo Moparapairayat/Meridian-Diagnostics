@@ -1,57 +1,26 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BookOpen,
-  ChartColumn,
-  FileCheck2,
-  FlaskConical,
-  ScrollText,
-  Search,
-  Stethoscope,
-  TestTubeDiagonal,
-  UserPlus,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, ChevronRight, FileCheck2, FlaskConical, Search, TestTubeDiagonal, UserPlus } from 'lucide-react';
+import { OrderWave } from '@/components/staff/OrderWave';
 import { BranchBadge, StatusBadge } from '@/components/staff/StatusBadge';
-import { BarRow, Panel, PanelLink, StatCard, type Accent } from '@/components/ui/dashboard';
+import { BarRow, Donut, GradientStat, Panel, PanelLink, WeekStrip, type DonutSlice } from '@/components/ui/dashboard';
 import { Alert, LinkButton } from '@/components/ui/primitives';
 import { ROLE_LABELS, navFor, type StaffRole } from '@/lib/auth/roles';
 import { requireStaff } from '@/lib/auth/staff';
 import { formatDhakaDateTime } from '@/lib/format';
-import { STATUS_LABELS } from '@/lib/orders';
-import { loadOverview } from '@/lib/staff/overview';
+import { ORDER_STATUSES, STATUS_LABELS, type OrderStatus } from '@/lib/orders';
+import { loadOverview, type OrderRow } from '@/lib/staff/overview';
 
 export const metadata: Metadata = { title: 'Overview' };
 
-const ICONS: Record<string, LucideIcon> = {
-  '/staff/register': UserPlus,
-  '/staff/search': Search,
-  '/staff/collection': TestTubeDiagonal,
-  '/staff/lab': FlaskConical,
-  '/staff/review': Stethoscope,
-  '/staff/knowledge': BookOpen,
-  '/staff/dashboard': ChartColumn,
-  '/staff/audit': ScrollText,
+const STATUS_COLOR: Record<OrderStatus, string> = {
+  registered: '#b8703f',
+  collected: '#3b78b0',
+  in_lab: '#e8b038',
+  resulted: '#c2410c',
+  released: '#2f8a5b',
+  downloaded: '#0d6b70',
 };
-
-const PIPELINE_ACCENT: Record<string, Accent> = {
-  registered: 'clay',
-  collected: 'blue',
-  in_lab: 'amber',
-  resulted: 'rose',
-  released: 'green',
-  downloaded: 'teal',
-};
-
-function greeting(): string {
-  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: 'numeric', hour12: false }).format(new Date()));
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-}
-
-function shortName(full: string): string {
-  return full.startsWith('Dr') ? full.split(' ').slice(0, 2).join(' ') : full.split(' ')[0];
-}
 
 const MAIN_ACTION: Partial<Record<StaffRole, { href: string; label: string }>> = {
   receptionist: { href: '/staff/register', label: 'Register patient' },
@@ -60,37 +29,93 @@ const MAIN_ACTION: Partial<Record<StaffRole, { href: string; label: string }>> =
   pathologist: { href: '/staff/review', label: 'Start reviewing' },
 };
 
+const QUEUE: Record<StaffRole, { title: string; href?: string; empty: string }> = {
+  receptionist: { title: 'Waiting for collection at your branch', empty: 'No orders are waiting for collection.' },
+  sample_collector: { title: 'Next to collect', href: '/staff/collection', empty: 'Nothing to collect right now.' },
+  lab_technician: { title: 'Next in the lab', href: '/staff/lab', empty: 'No samples are waiting in the lab.' },
+  pathologist: { title: 'Next to review', href: '/staff/review', empty: 'No results are waiting for review.' },
+  manager: { title: 'Awaiting pathologist sign-off', empty: 'Nothing is waiting for sign-off.' },
+};
+
+const DAY_MS = 86_400_000;
+
+/** Monday to Sunday of the current Dhaka week, with order counts (future days: null). */
+function thisWeek(daily: { day: string; orders: number }[]) {
+  const today = daily[daily.length - 1].day;
+  const noon = new Date(`${today}T12:00:00+06:00`).getTime();
+  const mondayOffset = (new Date(noon).getUTCDay() + 6) % 7;
+  const counts = new Map(daily.map((d) => [d.day, d.orders]));
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date(noon + (i - mondayOffset) * DAY_MS));
+    return { day, orders: day > today ? null : (counts.get(day) ?? 0), today: day === today };
+  });
+}
+
+function monthTitle(day: string): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00+06:00`));
+}
+
+function QueueItem({ row }: { row: OrderRow }) {
+  const tests = row.order_items.map((i) => i.test_code).join(', ');
+  const body = (
+    <>
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-soft text-gold-ink">
+        <TestTubeDiagonal aria-hidden="true" className="size-[1.1rem]" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold text-ink">{row.patients?.full_name ?? row.order_no}</span>
+        <span className="block truncate text-xs text-ink-muted">
+          <span className="font-mono">{row.order_no}</span> · {tests}
+        </span>
+        <span className="block text-xs text-ink-muted">
+          {row.branches?.code} · {formatDhakaDateTime(row.created_at)}
+        </span>
+      </span>
+      {row.patients && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />}
+    </>
+  );
+  return (
+    <li>
+      {row.patients ? (
+        <Link href={`/staff/patients/${row.patients.id}`} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-canvas">
+          {body}
+        </Link>
+      ) : (
+        <div className="flex items-center gap-3 px-2 py-2.5">{body}</div>
+      )}
+    </li>
+  );
+}
+
 export default async function StaffHomePage({ searchParams }: PageProps<'/staff'>) {
   const staff = await requireStaff();
   const params = await searchParams;
-  const o = await loadOverview(staff.branchId);
+  const o = await loadOverview(staff.branchId, staff.role);
   const tasks = navFor(staff.role);
+  const can = (href: string) => tasks.some((t) => t.href === href);
   const main = MAIN_ACTION[staff.role];
+  const queue = QUEUE[staff.role];
 
-  const pipelineMax = Math.max(1, ...Object.values(o.byStatus));
+  const total = ORDER_STATUSES.reduce((s, k) => s + o.byStatus[k], 0);
+  const reported = o.byStatus.released + o.byStatus.downloaded;
+  const slices: DonutSlice[] = ORDER_STATUSES.map((s) => ({ label: STATUS_LABELS[s], value: o.byStatus[s], color: STATUS_COLOR[s] }));
+  const fortnight = o.daily.reduce((s, d) => s + d.orders, 0);
   const branchMax = Math.max(1, ...o.branchesToday.map((b) => b.orders));
-  const taskCount: Record<string, number> = {
-    '/staff/collection': o.byStatus.registered + o.byStatus.collected,
-    '/staff/lab': o.byStatus.in_lab,
-    '/staff/review': o.byStatus.resulted,
-  };
+  const week = thisWeek(o.daily);
 
   return (
     <div className="space-y-6">
       {params.password === 'updated' && <Alert tone="success">Your new password has been saved.</Alert>}
 
-      <header className="flex flex-wrap items-end justify-between gap-4 pb-1">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.08em] text-primary uppercase">
-            {ROLE_LABELS[staff.role]} · {staff.branchName} branch
+          <h1 className="text-[1.55rem] leading-tight font-semibold tracking-[-0.015em] text-ink">Overview</h1>
+          <p className="mt-0.5 text-sm text-ink-muted">
+            {ROLE_LABELS[staff.role]} · {staff.branchName} branch. Live view across all five branches; everything you open is recorded.
           </p>
-          <h1 className="mt-1.5 font-display text-[1.9rem] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[2.15rem]">
-            {greeting()}, {shortName(staff.fullName)}.
-          </h1>
-          <p className="mt-1 text-ink-muted">Live view across all five branches. Everything you open is recorded in the audit log.</p>
         </div>
         {main && (
-          <LinkButton href={main.href} size="lg">
+          <LinkButton href={main.href} size="lg" className="rounded-full">
             {main.label}
             <ArrowRight aria-hidden="true" />
           </LinkButton>
@@ -98,172 +123,202 @@ export default async function StaffHomePage({ searchParams }: PageProps<'/staff'
       </header>
 
       {/* Stat tiles */}
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <li>
-          <StatCard
+          <GradientStat
             icon={UserPlus}
-            accent="teal"
-            value={o.patientsToday}
+            tone="teal"
             label="Registered today"
-            note={
-              <>
-                <strong className="font-semibold text-primary-ink">{o.patientsTodayBranch}</strong> at your branch
-              </>
-            }
+            value={o.patientsToday}
+            chip={o.patientsTodayBranch}
+            caption="At your branch"
+            href={can('/staff/register') ? '/staff/register' : undefined}
           />
         </li>
         <li>
-          <StatCard
+          <GradientStat
             icon={TestTubeDiagonal}
-            accent="amber"
-            value={o.byStatus.registered}
+            tone="gold"
             label="Waiting for collection"
-            note={
-              <>
-                <strong className="font-semibold text-warning-fg">{o.byStatus.collected}</strong> collected, ready for the lab
-              </>
-            }
+            value={o.byStatus.registered}
+            chip={o.byStatus.collected}
+            caption="Ready for the lab"
+            href={can('/staff/collection') ? '/staff/collection' : undefined}
           />
         </li>
         <li>
-          <StatCard
+          <GradientStat
             icon={FlaskConical}
-            accent="blue"
-            value={o.byStatus.in_lab}
+            tone="coral"
             label="Samples in the lab"
-            note={
-              <>
-                <strong className="font-semibold text-info">{o.byStatus.resulted}</strong> waiting for pathologist review
-              </>
-            }
+            value={o.byStatus.in_lab}
+            chip={o.byStatus.resulted}
+            caption="Awaiting review"
+            href={can('/staff/lab') ? '/staff/lab' : can('/staff/review') ? '/staff/review' : undefined}
           />
         </li>
         <li>
-          <StatCard
+          <GradientStat
             icon={FileCheck2}
-            accent="green"
-            value={o.releasedToday}
+            tone="deep"
             label="Reports released today"
-            note={
-              <>
-                <strong className="font-semibold text-success">{o.downloadedToday}</strong> downloaded by patients today
-              </>
-            }
+            value={o.releasedToday}
+            chip={o.downloadedToday}
+            caption="Downloaded today"
           />
         </li>
       </ul>
 
-      {/* Middle row */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Panel id="pipeline-h" title="Order pipeline" action={<span className="text-xs text-ink-muted">All orders by status</span>}>
-          <ul className="space-y-3.5">
-            {(Object.keys(o.byStatus) as (keyof typeof o.byStatus)[]).map((s) => (
-              <BarRow key={s} label={STATUS_LABELS[s]} value={o.byStatus[s]} max={pipelineMax} accent={PIPELINE_ACCENT[s]} />
-            ))}
-          </ul>
-        </Panel>
-
-        <Panel id="branches-h" title="Orders today by branch" action={<span className="tabular text-xs text-ink-muted">{o.ordersToday} in total</span>}>
-          <ul className="space-y-3.5">
-            {o.branchesToday.map((b) => (
-              <BarRow key={b.code} label={b.name} value={b.orders} max={branchMax} accent={b.code === staff.branchCode ? 'teal' : 'amber'} />
-            ))}
-          </ul>
-          <p className="mt-4 text-xs text-ink-muted">Your branch is highlighted in teal.</p>
-        </Panel>
-
-        <Panel id="tasks-h" title="Your tasks" bodyClass="px-3 pb-3 pt-1">
-          <ul>
-            {tasks.map((task) => {
-              const Icon = ICONS[task.href] ?? ArrowRight;
-              const count = taskCount[task.href];
-              return (
-                <li key={task.href}>
-                  <Link href={task.href} className="group flex min-h-14 items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-canvas">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-                      <Icon aria-hidden="true" className="size-[1.1rem]" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-ink">{task.label}</span>
-                      <span className="block truncate text-xs text-ink-muted">{task.description}</span>
-                    </span>
-                    {count !== undefined && (
-                      <span className="tabular rounded-full bg-sunken px-2.5 py-0.5 text-xs font-semibold text-ink-2">{count}</span>
-                    )}
-                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-      </div>
-
-      {/* Latest orders */}
-      <Panel
-        id="latest-h"
-        title="Latest orders"
-        action={tasks.some((t) => t.href === '/staff/search') ? <PanelLink href="/staff/search">Find a patient</PanelLink> : undefined}
-        bodyClass="pb-2"
-      >
-        {/* Table on wider screens */}
-        <div className="hidden overflow-x-auto md:block">
-          <table className="w-full text-left text-sm">
-            <caption className="sr-only">The seven most recent orders across all branches</caption>
-            <thead>
-              <tr className="border-b border-line text-xs text-ink-muted">
-                <th scope="col" className="px-5 py-3 font-medium">Order</th>
-                <th scope="col" className="px-3 py-3 font-medium">Patient</th>
-                <th scope="col" className="px-3 py-3 font-medium">Branch</th>
-                <th scope="col" className="px-3 py-3 font-medium">Tests</th>
-                <th scope="col" className="px-3 py-3 font-medium">Status</th>
-                <th scope="col" className="px-5 py-3 text-right font-medium">Registered</th>
-              </tr>
-            </thead>
-            <tbody>
-              {o.latest.map((row) => (
-                <tr key={row.id} className="border-b border-line/70 last:border-0 hover:bg-[#fcfbf9]">
-                  <td className="tabular px-5 py-3.5 font-mono text-xs text-ink-2">{row.order_no}</td>
-                  <td className="px-3 py-3.5">
-                    {row.patients && (
-                      <Link href={`/staff/patients/${row.patients.id}`} className="font-medium text-ink hover:text-primary hover:underline hover:underline-offset-4">
-                        {row.patients.full_name}
-                      </Link>
-                    )}
-                  </td>
-                  <td className="px-3 py-3.5">{row.branches && <BranchBadge name={row.branches.name} code={row.branches.code} />}</td>
-                  <td className="px-3 py-3.5 font-mono text-xs text-ink-2">{row.order_items.map((i) => i.test_code).join(', ')}</td>
-                  <td className="px-3 py-3.5">
-                    <StatusBadge status={row.status} />
-                  </td>
-                  <td className="tabular px-5 py-3.5 text-right text-ink-muted">{formatDhakaDateTime(row.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {/* Stacked list on phones */}
-        <ul className="divide-y divide-line md:hidden">
-          {o.latest.map((row) => (
-            <li key={row.id} className="px-5 py-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0">
-                  {row.patients && (
-                    <Link href={`/staff/patients/${row.patients.id}`} className="block truncate font-medium text-ink">
-                      {row.patients.full_name}
-                    </Link>
-                  )}
-                  <span className="tabular block font-mono text-xs text-ink-muted">{row.order_no}</span>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-5">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <Panel
+              id="activity-h"
+              title="Order activity"
+              action={
+                <span className="tabular rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-2">
+                  Last 14 days · {fortnight}
                 </span>
-                <StatusBadge status={row.status} />
+              }
+            >
+              <OrderWave data={o.daily} />
+              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  { label: 'Today', value: o.daily[o.daily.length - 1].orders },
+                  { label: 'Daily average', value: (fortnight / o.daily.length).toFixed(1) },
+                  { label: 'Busiest day', value: Math.max(...o.daily.map((d) => d.orders)) },
+                ].map((s) => (
+                  <div key={s.label} className="rounded-xl bg-canvas px-2 py-2.5 ring-1 ring-line">
+                    <dt className="text-xs text-ink-muted">{s.label}</dt>
+                    <dd className="tabular mt-0.5 text-lg font-bold text-ink">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+
+            <Panel id="pipeline-h" title="Order pipeline" action={<span className="tabular text-xs text-ink-muted">{total} orders</span>}>
+              <Donut slices={slices} centre={total ? `${Math.round((reported / total) * 100)}%` : '–'} centreLabel="reported" />
+            </Panel>
+          </div>
+
+          <Panel
+            id="latest-h"
+            title="Latest orders"
+            action={can('/staff/search') ? <PanelLink href="/staff/search">See all</PanelLink> : undefined}
+            bodyClass="pb-2"
+          >
+            {can('/staff/search') && (
+              <div className="flex flex-wrap gap-3 px-5 pb-4">
+                <Link
+                  href="/staff/search"
+                  className="hidden min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-canvas px-4 text-sm text-ink-muted transition-colors hover:border-line-strong sm:flex"
+                >
+                  <Search aria-hidden="true" className="size-4" />
+                  Search patients by ID, phone or name
+                </Link>
+                <LinkButton href="/staff/search" size="md">
+                  <Search aria-hidden="true" />
+                  Find a patient
+                </LinkButton>
               </div>
-              <p className="mt-1.5 text-xs text-ink-muted">
-                {row.branches?.name} · {row.order_items.map((i) => i.test_code).join(', ')} · {formatDhakaDateTime(row.created_at)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+            )}
+            {/* Table on wider screens */}
+            <div className="hidden overflow-x-auto px-5 md:block">
+              <table className="w-full text-left text-sm">
+                <caption className="sr-only">The six most recent orders across all branches</caption>
+                <thead>
+                  <tr className="bg-sunken text-xs text-ink-2">
+                    <th scope="col" className="rounded-l-lg px-4 py-3 font-semibold">Patient and order</th>
+                    <th scope="col" className="px-3 py-3 font-semibold">Branch</th>
+                    <th scope="col" className="px-3 py-3 font-semibold">Tests</th>
+                    <th scope="col" className="px-3 py-3 font-semibold">Status</th>
+                    <th scope="col" className="rounded-r-lg px-4 py-3 text-right font-semibold">Registered</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {o.latest.map((row) => {
+                    const [date, time] = formatDhakaDateTime(row.created_at).split(', ');
+                    return (
+                      <tr key={row.id} className="border-b border-line/70 transition-colors last:border-0 hover:bg-primary-soft/50">
+                        <td className="px-4 py-3">
+                          {row.patients && (
+                            <Link
+                              href={`/staff/patients/${row.patients.id}`}
+                              className="block font-medium whitespace-nowrap text-ink hover:text-primary hover:underline hover:underline-offset-4"
+                            >
+                              {row.patients.full_name}
+                            </Link>
+                          )}
+                          <span className="tabular block font-mono text-xs whitespace-nowrap text-ink-muted">{row.order_no}</span>
+                        </td>
+                        <td className="px-3 py-3">{row.branches && <BranchBadge name={row.branches.name} code={row.branches.code} />}</td>
+                        <td className="px-3 py-3 font-mono text-xs text-ink-2">{row.order_items.map((i) => i.test_code).join(', ')}</td>
+                        <td className="px-3 py-3">
+                          <StatusBadge status={row.status} />
+                        </td>
+                        <td className="tabular px-4 py-3 text-right whitespace-nowrap">
+                          <span className="block font-medium text-ink">{time}</span>
+                          <span className="block text-xs text-ink-muted">{date}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            {/* Stacked list on phones */}
+            <ul className="divide-y divide-line md:hidden">
+              {o.latest.map((row) => (
+                <li key={row.id} className="px-5 py-3.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0">
+                      {row.patients && (
+                        <Link href={`/staff/patients/${row.patients.id}`} className="block truncate font-medium text-ink">
+                          {row.patients.full_name}
+                        </Link>
+                      )}
+                      <span className="tabular block font-mono text-xs text-ink-muted">{row.order_no}</span>
+                    </span>
+                    <StatusBadge status={row.status} />
+                  </div>
+                  <p className="mt-1.5 text-xs text-ink-muted">
+                    {row.branches?.name} · {row.order_items.map((i) => i.test_code).join(', ')} · {formatDhakaDateTime(row.created_at)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </div>
+
+        {/* Right column */}
+        <div className="min-w-0 space-y-5">
+          <Panel id="week-h" title={monthTitle(week.find((d) => d.today)?.day ?? o.daily[o.daily.length - 1].day)} action={<span className="text-xs text-ink-muted">Orders per day</span>}>
+            <WeekStrip days={week} />
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <h3 className="text-[0.95rem] font-semibold text-ink">{queue.title}</h3>
+              {queue.href && can(queue.href) && <PanelLink href={queue.href}>See all</PanelLink>}
+            </div>
+            {o.queue.length > 0 ? (
+              <ul className="-mx-2 mt-1 divide-y divide-line/70">
+                {o.queue.map((row) => (
+                  <QueueItem key={row.id} row={row} />
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">{queue.empty}</p>
+            )}
+          </Panel>
+
+          <Panel id="branches-h" title="Orders today by branch" action={<span className="tabular text-xs text-ink-muted">{o.ordersToday} in total</span>}>
+            <ul className="space-y-3.5">
+              {o.branchesToday.map((b) => (
+                <BarRow key={b.code} label={b.name} value={b.orders} max={branchMax} accent={b.code === staff.branchCode ? 'teal' : 'amber'} />
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-ink-muted">Your branch is shown in teal.</p>
+          </Panel>
+        </div>
+      </div>
     </div>
   );
 }
