@@ -479,3 +479,9 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 ### Known issues
 - The lab detail page still overflows a little at 360 px. This needs a live `in_lab` order to debug.
 - The Supabase Free project pauses after about a week without traffic. Restore it in the dashboard; once deployed, the daily cron keeps it awake.
+
+## Portal demo prefill (2026-12-11)
+- In demo mode (`NEXT_PUBLIC_DEMO_MODE=true`) the portal login form opens already filled with the first seeded demo patient (found by the `DEMO_INBOX` `+patient1` address), with the note "Demo: a synthetic patient is filled in." Press Continue, choose SMS (Demo), type the code shown on screen.
+- With demo mode off, or if the lookup fails or takes longer than 1.2 s, the form is empty as before.
+- `DEMO_INBOX` must also be set on Vercel for the prefill to work there.
+- The second demo patient (English) can still be typed in by hand; their code is printed by `npm run seed`.

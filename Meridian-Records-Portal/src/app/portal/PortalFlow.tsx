@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom';
 import { ArrowLeft, ArrowRight, LoaderCircle, Mail, MessageSquareText, RotateCcw, Smartphone } from 'lucide-react';
 import { buttonClass, choiceClass, filledInputClass, labelClass } from '@/components/ui/styles';
 import { t, type Lang } from '@/lib/i18n';
+import type { DemoPatient } from '@/lib/portal/demo-patients';
 import { portalAction, type PortalState } from './actions';
 
 function Submit({ label, pending: pendingLabel, intent, variant = 'dark' }: { label: string; pending: string; intent: string; variant?: 'dark' | 'secondary' }) {
@@ -77,7 +78,17 @@ function looksValid(patientCode: string, phone: string): boolean {
  * Steps 1 and 2 share one form: the details part is hidden (not removed) while
  * the channel is chosen, so all three values are sent together.
  */
-function RequestForm({ lang, state, formAction }: { lang: Lang; state: PortalState; formAction: (data: FormData) => void }) {
+function RequestForm({
+  lang,
+  state,
+  formAction,
+  demoPatient,
+}: {
+  lang: Lang;
+  state: PortalState;
+  formAction: (data: FormData) => void;
+  demoPatient: DemoPatient | null;
+}) {
   const [part, setPart] = useState<'details' | 'channel'>('details');
   const [localError, setLocalError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -135,12 +146,13 @@ function RequestForm({ lang, state, formAction }: { lang: Lang; state: PortalSta
               autoCapitalize="characters"
               spellCheck={false}
               placeholder="MD-2026-00012"
+              defaultValue={demoPatient?.patientCode}
               aria-describedby="patientCode-hint"
               aria-invalid={localError || undefined}
               className={`${filledInputClass} tabular font-mono tracking-wide uppercase`}
             />
             <p id="patientCode-hint" className="text-[0.8rem] text-ink-muted">
-              {t(lang, 'portal.patientIdHint')}
+              {t(lang, demoPatient ? 'portal.demoFilled' : 'portal.patientIdHint')}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -154,6 +166,7 @@ function RequestForm({ lang, state, formAction }: { lang: Lang; state: PortalSta
               inputMode="tel"
               autoComplete="tel"
               placeholder="01712345678"
+              defaultValue={demoPatient?.phone}
               aria-describedby="phone-hint"
               aria-invalid={localError || undefined}
               className={`${filledInputClass} tabular`}
@@ -202,12 +215,12 @@ function RequestForm({ lang, state, formAction }: { lang: Lang; state: PortalSta
 }
 
 /** OTP login: details -> delivery channel -> code. All checks happen in the Server Action. */
-export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState }) {
+export function PortalFlow({ lang, initial, demoPatient = null }: { lang: Lang; initial: PortalState; demoPatient?: DemoPatient | null }) {
   const [state, formAction] = useActionState<PortalState, FormData>(portalAction, initial);
   const wait = useSecondsUntil(state.resendAt);
 
   if (state.step === 'request') {
-    return <RequestForm key={state.attempt} lang={lang} state={state} formAction={formAction} />;
+    return <RequestForm key={state.attempt} lang={lang} state={state} formAction={formAction} demoPatient={demoPatient} />;
   }
 
   return (

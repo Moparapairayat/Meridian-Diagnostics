@@ -107,7 +107,5 @@
   "portal.continue": "Continue",
   "portal.back": "Back",
   "portal.moreLinks": "More links",
-  "portal.demoPatients": "Demo patients",
-  "portal.demoPatient": "Demo patient",
-  "portal.demoPatientsNote": "Fills the Patient ID and mobile number. Synthetic data only."
+  "portal.demoFilled": "Demo: a synthetic patient is filled in."
 }

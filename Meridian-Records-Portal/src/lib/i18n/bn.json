@@ -107,7 +107,5 @@
   "portal.continue": "এগিয়ে যান",
   "portal.back": "পিছনে যান",
   "portal.moreLinks": "আরও লিংক",
-  "portal.demoPatients": "ডেমো রোগী",
-  "portal.demoPatient": "ডেমো রোগী",
-  "portal.demoPatientsNote": "পেশেন্ট আইডি আর মোবাইল নম্বর বসিয়ে দেয়। সব তথ্য কৃত্রিম।"
+  "portal.demoFilled": "ডেমো: কৃত্রিম রোগীর তথ্য বসানো আছে।"
 }
