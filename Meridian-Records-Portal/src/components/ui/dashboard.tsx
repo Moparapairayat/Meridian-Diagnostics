@@ -115,28 +115,28 @@ export type Tone = 'teal' | 'gold' | 'coral' | 'deep';
 // Pastel tiles carry ink text (>= 8:1); the deep tile carries white text (>= 7:1).
 const TONE: Record<Tone, { card: string; icon: string; chip: string; text: string; sub: string }> = {
   teal: {
-    card: 'bg-linear-135 from-[#dcf2ef] to-[#9fd9d1]',
-    icon: 'bg-white/70 text-primary-ink',
-    chip: 'bg-white/70 text-ink',
+    card: 'bg-linear-135 from-[#62d1ca] to-[#2fb5ae]',
+    icon: 'bg-white/45 text-ink',
+    chip: 'bg-white/50 text-ink',
     text: 'text-ink',
     sub: 'text-ink',
   },
   gold: {
-    card: 'bg-linear-135 from-[#fdf3d2] to-[#f2cb63]',
-    icon: 'bg-white/70 text-gold-ink',
-    chip: 'bg-white/70 text-ink',
+    card: 'bg-linear-135 from-[#f9dc7e] to-[#efbb3c]',
+    icon: 'bg-white/45 text-ink',
+    chip: 'bg-white/50 text-ink',
     text: 'text-ink',
     sub: 'text-ink',
   },
   coral: {
-    card: 'bg-linear-135 from-[#fde7dd] to-[#f4b49c]',
-    icon: 'bg-white/70 text-clay',
-    chip: 'bg-white/70 text-ink',
+    card: 'bg-linear-135 from-[#fcc2ad] to-[#f39272]',
+    icon: 'bg-white/45 text-ink',
+    chip: 'bg-white/50 text-ink',
     text: 'text-ink',
     sub: 'text-ink',
   },
   deep: {
-    card: 'bg-linear-135 from-[#0f7a7f] to-[#0b4553]',
+    card: 'bg-linear-135 from-[#0f7479] to-[#0b4553]',
     icon: 'bg-white/15 text-white',
     chip: 'bg-white/15 text-white',
     text: 'text-white',

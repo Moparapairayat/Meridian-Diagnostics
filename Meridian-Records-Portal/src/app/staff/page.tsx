@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, FileCheck2, FlaskConical, Search, TestTubeDiagonal, UserPlus } from 'lucide-react';
+import { ChevronRight, FileCheck2, FlaskConical, Search, TestTubeDiagonal, UserPlus } from 'lucide-react';
 import { OrderWave } from '@/components/staff/OrderWave';
 import { BranchBadge, StatusBadge } from '@/components/staff/StatusBadge';
 import { BarRow, Donut, GradientStat, Panel, PanelLink, WeekStrip, type DonutSlice } from '@/components/ui/dashboard';
@@ -20,13 +20,6 @@ const STATUS_COLOR: Record<OrderStatus, string> = {
   resulted: '#c2410c',
   released: '#2f8a5b',
   downloaded: '#0d6b70',
-};
-
-const MAIN_ACTION: Partial<Record<StaffRole, { href: string; label: string }>> = {
-  receptionist: { href: '/staff/register', label: 'Register patient' },
-  sample_collector: { href: '/staff/collection', label: 'Open collection' },
-  lab_technician: { href: '/staff/lab', label: 'Open lab worklist' },
-  pathologist: { href: '/staff/review', label: 'Start reviewing' },
 };
 
 const QUEUE: Record<StaffRole, { title: string; href?: string; empty: string }> = {
@@ -93,7 +86,6 @@ export default async function StaffHomePage({ searchParams }: PageProps<'/staff'
   const o = await loadOverview(staff.branchId, staff.role);
   const tasks = navFor(staff.role);
   const can = (href: string) => tasks.some((t) => t.href === href);
-  const main = MAIN_ACTION[staff.role];
   const queue = QUEUE[staff.role];
 
   const total = ORDER_STATUSES.reduce((s, k) => s + o.byStatus[k], 0);
@@ -107,23 +99,12 @@ export default async function StaffHomePage({ searchParams }: PageProps<'/staff'
     <div className="space-y-6">
       {params.password === 'updated' && <Alert tone="success">Your new password has been saved.</Alert>}
 
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[1.55rem] leading-tight font-semibold tracking-[-0.015em] text-ink">Overview</h1>
-          <p className="mt-0.5 text-sm text-ink-muted">
-            {ROLE_LABELS[staff.role]} · {staff.branchName} branch. Live view across all five branches; everything you open is recorded.
-          </p>
-        </div>
-        {main && (
-          <LinkButton href={main.href} size="lg" className="rounded-full">
-            {main.label}
-            <ArrowRight aria-hidden="true" />
-          </LinkButton>
-        )}
-      </header>
+      <h1 className="sr-only">
+        Overview for {ROLE_LABELS[staff.role].toLowerCase()}, {staff.branchName} branch
+      </h1>
 
       {/* Stat tiles */}
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Today at a glance">
         <li>
           <GradientStat
             icon={UserPlus}

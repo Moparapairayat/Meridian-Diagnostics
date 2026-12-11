@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
+  Bell,
   BookOpen,
   ChartColumn,
   FlaskConical,
@@ -165,11 +167,14 @@ export function StaffShell({
   items,
   user,
   counts = {},
+  action,
   children,
 }: {
   items: readonly NavItem[];
   user: ShellUser;
   counts?: Record<string, number>;
+  /** The role's main task, shown as a button in the top bar. */
+  action?: { href: string; label: string };
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -177,6 +182,9 @@ export function StaffShell({
   const panel = useRef<HTMLDivElement>(null);
   const [date] = useState(today);
   const canSearch = items.some((i) => i.href === '/staff/search');
+  // Bell: orders waiting in this role's work screen (only roles that have one).
+  const queueItem = items.find((i) => counts[i.href] !== undefined);
+  const waiting = queueItem ? counts[queueItem.href] : 0;
 
   useEffect(() => {
     if (!open) return;
@@ -251,7 +259,30 @@ export function StaffShell({
           )}
 
           <div className="ml-auto flex items-center gap-3">
-            <span suppressHydrationWarning className="hidden rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-line sm:inline-flex">
+            {action && (
+              <Link
+                href={action.href}
+                className="hidden min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-white shadow-xs transition-colors hover:bg-brand-gold hover:text-ink xl:inline-flex"
+              >
+                {action.label}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
+            {queueItem && (
+              <Link
+                href={queueItem.href}
+                aria-label={`${waiting} waiting in ${queueItem.label}`}
+                className="relative grid size-10 place-items-center rounded-full text-ink-2 ring-1 ring-line transition-colors hover:bg-gold-soft hover:text-ink hover:ring-brand-gold"
+              >
+                <Bell aria-hidden="true" className="size-[1.15rem]" />
+                {waiting > 0 && (
+                  <span aria-hidden="true" className="tabular absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand-gold px-1 text-[0.7rem] font-bold text-ink ring-2 ring-surface">
+                    {waiting}
+                  </span>
+                )}
+              </Link>
+            )}
+            <span suppressHydrationWarning className="hidden rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-line 2xl:inline-flex">
               {date} · Dhaka
             </span>
             <span className="flex items-center gap-2.5">
