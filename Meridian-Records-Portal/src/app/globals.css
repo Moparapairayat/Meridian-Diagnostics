@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Short screens (small laptops): used to tighten the sign-in card. */
+@custom-variant short (@media (max-height: 820px));
+
 /*
  * "Calm Clinical" design system.
  * Warm off-white canvas, deep teal-ink text, teal primary, soft warm shadows.
