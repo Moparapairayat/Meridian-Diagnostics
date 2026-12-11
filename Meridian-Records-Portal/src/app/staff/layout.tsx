@@ -11,15 +11,14 @@ export default async function StaffLayout({ children }: LayoutProps<'/staff'>) {
   const staff = await requireStaff();
 
   return (
-    <div className="flex flex-1 flex-col lg:flex-row">
-      <StaffShell
-        items={navFor(staff.role)}
-        user={{ fullName: staff.fullName, roleLabel: ROLE_LABELS[staff.role], branchName: staff.branchName, branchCode: staff.branchCode }}
-      />
+    <StaffShell
+      items={navFor(staff.role)}
+      user={{ fullName: staff.fullName, roleLabel: ROLE_LABELS[staff.role], branchName: staff.branchName, branchCode: staff.branchCode }}
+    >
       <IdleTimeout />
-      <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 print:m-0 print:p-0">
-        <div className="mx-auto w-full max-w-6xl">{children}</div>
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-7 sm:px-6 lg:px-10 lg:py-8 print:m-0 print:p-0">
+        <div className="mx-auto w-full max-w-7xl">{children}</div>
       </main>
-    </div>
+    </StaffShell>
   );
 }

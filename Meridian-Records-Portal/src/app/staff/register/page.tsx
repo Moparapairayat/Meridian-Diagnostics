@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { OrderConfirmation } from '@/components/staff/OrderConfirmation';
+import { PageHeader } from '@/components/ui/primitives';
 import { requireRole } from '@/lib/auth/staff';
 import { UUID_RE } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
@@ -23,13 +24,12 @@ export default async function RegisterPage({ searchParams }: PageProps<'/staff/r
     .order('name');
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Register patient</h1>
-        <p className="mt-1 text-ink-muted">
-          Search first: returning patients get a New order on their record. Registering at {staff.branchName} branch.
-        </p>
-      </div>
+    <div className="max-w-4xl">
+      <PageHeader
+        eyebrow={`Reception · ${staff.branchName} branch`}
+        title="Register patient"
+        description="Type the details once. The order, invoice and barcode labels are created from them. Search first: returning patients get a New order instead."
+      />
       <RegisterForm tests={tests ?? []} />
     </div>
   );

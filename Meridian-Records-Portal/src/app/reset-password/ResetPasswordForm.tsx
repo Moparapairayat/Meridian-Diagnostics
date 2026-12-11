@@ -27,6 +27,7 @@ export function ResetPasswordForm() {
           New password
         </label>
         <PasswordInput
+          filled
           id="password"
           name="password"
           autoComplete="new-password"
@@ -54,9 +55,11 @@ export function ResetPasswordForm() {
         <label htmlFor="confirm" className={labelClass}>
           Confirm new password
         </label>
-        <PasswordInput id="confirm" name="confirm" autoComplete="new-password" required aria-invalid={state.error ? true : undefined} />
+        <PasswordInput filled id="confirm" name="confirm" autoComplete="new-password" required aria-invalid={state.error ? true : undefined} />
       </div>
-      <SubmitButton pendingText="Saving…">Save new password</SubmitButton>
+      <SubmitButton pendingText="Saving…" variant="dark" pill>
+        Save new password
+      </SubmitButton>
     </form>
   );
 }

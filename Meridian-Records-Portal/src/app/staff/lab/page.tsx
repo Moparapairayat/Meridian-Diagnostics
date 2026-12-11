@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { FlaskConical } from 'lucide-react';
 import { ActionForm } from '@/components/staff/ActionForm';
+import { OrderHeader } from '@/components/staff/OrderHeader';
+import { CountPill } from '@/components/ui/dashboard';
+import { EmptyState, PageHeader } from '@/components/ui/primitives';
 import { OrderCard, WORKLIST_SELECT } from '@/components/staff/OrderCard';
 import { ResultsTable } from '@/components/staff/ResultsTable';
-import { BranchBadge, StatusBadge } from '@/components/staff/StatusBadge';
 import { Notice } from '@/components/ui/Notice';
-import { linkClass } from '@/components/ui/styles';
 import { logStaffRead } from '@/lib/audit';
 import { requireRole } from '@/lib/auth/staff';
 import { UUID_RE, formatDhakaDateTime } from '@/lib/format';
@@ -33,12 +34,14 @@ export default async function LabPage({ searchParams }: PageProps<'/staff/lab'>)
     .limit(100);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Lab worklist</h1>
-        <p className="mt-1 text-ink-muted">Samples in the central lab from all branches. Re-tests are listed first.</p>
-      </div>
-      {!orders?.length && <p className="text-ink-muted">No samples waiting in the lab.</p>}
+    <div>
+      <PageHeader
+        eyebrow="Central lab · all branches"
+        title="Lab worklist"
+        description="Samples waiting in the lab. Re-tests are listed first. Open an order to import from the analyser."
+        actions={<CountPill n={orders?.length ?? 0} label="in the lab" />}
+      />
+      {!orders?.length && <EmptyState icon={FlaskConical} title="The lab is clear" description="Samples sent by collectors appear here." />}
       <ul className="space-y-3">
         {orders?.map((order) => <OrderCard key={order.id} order={order} href={`/staff/lab?order=${order.id}`} />)}
       </ul>
@@ -70,33 +73,20 @@ async function LabOrder({ orderId }: { orderId: string }) {
 
   return (
     <div className="space-y-6">
-      <p>
-        <Link href="/staff/lab" className={linkClass}>
-          ← Back to worklist
-        </Link>
-      </p>
-      <div className="rounded-xl border border-border bg-surface p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h1 className="font-mono text-xl font-bold text-ink">{order.order_no}</h1>
-            <p className="text-ink">
-              {order.patients?.full_name} · <span className="font-mono">{order.patients?.patient_code}</span> · {order.patients?.age_years} y
-            </p>
-            <p className="text-sm text-ink-muted">In lab since {order.in_lab_at ? formatDhakaDateTime(order.in_lab_at) : '—'}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {order.branches && <BranchBadge name={order.branches.name} code={order.branches.code} />}
-            <StatusBadge status={order.status} />
-          </div>
-        </div>
-        {order.retest_count > 0 && order.retest_reason && (
-          <div className="mt-4">
-            <Notice tone="info">
-              Re-test requested by the pathologist: {order.retest_reason}
-            </Notice>
-          </div>
-        )}
-      </div>
+      <OrderHeader
+        back={{ href: '/staff/lab', label: 'Back to lab worklist' }}
+        orderNo={order.order_no}
+        status={order.status}
+        retestCount={order.retest_count}
+        retestReason={order.retest_reason}
+        patient={order.patients}
+        branch={order.branches}
+        meta={[
+          { label: 'Registered', value: formatDhakaDateTime(order.created_at) },
+          { label: 'In lab since', value: order.in_lab_at ? formatDhakaDateTime(order.in_lab_at) : '—' },
+          { label: 'Values imported', value: `${imported} of ${expected}` },
+        ]}
+      />
 
       {editable && (
         <ActionForm
@@ -109,12 +99,13 @@ async function LabOrder({ orderId }: { orderId: string }) {
       )}
 
       {items.map((item) => (
-        <section key={item.id} aria-labelledby={`t-${item.id}`} className="space-y-2 rounded-xl border border-border bg-surface p-4">
-          <h2 id={`t-${item.id}`} className="font-semibold text-ink">
-            {item.test_catalog?.name} ({item.test_code})
+        <section key={item.id} aria-labelledby={`t-${item.id}`} className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 id={`t-${item.id}`} className="mb-3 flex items-center gap-2 font-semibold text-ink">
+            {item.test_catalog?.name}
+            <span className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-2">{item.test_code}</span>
           </h2>
           {item.results.length === 0 ? (
-            <p className="text-sm text-ink-muted">No values yet. Import from the analyser.</p>
+            <p className="rounded-md border border-dashed border-line-strong px-4 py-5 text-center text-sm text-ink-muted">No values yet. Import from the analyser.</p>
           ) : (
             <ResultsTable
               caption={`${item.test_code} results`}

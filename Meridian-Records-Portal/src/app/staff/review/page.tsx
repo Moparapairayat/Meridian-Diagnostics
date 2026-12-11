@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { ActionForm } from '@/components/staff/ActionForm';
 import { OrderCard, WORKLIST_SELECT } from '@/components/staff/OrderCard';
 import { ResultsTable } from '@/components/staff/ResultsTable';
-import { BranchBadge, StatusBadge } from '@/components/staff/StatusBadge';
+import { OrderHeader } from '@/components/staff/OrderHeader';
+import { CountPill } from '@/components/ui/dashboard';
+import { EmptyState, PageHeader } from '@/components/ui/primitives';
+import { FileText, Stethoscope } from 'lucide-react';
 import { Notice } from '@/components/ui/Notice';
-import { linkClass, secondaryButtonClass } from '@/components/ui/styles';
+import { secondaryButtonClass } from '@/components/ui/styles';
 import { logStaffRead } from '@/lib/audit';
 import { requireRole } from '@/lib/auth/staff';
 import { UUID_RE, formatDhakaDateTime } from '@/lib/format';
@@ -19,15 +22,15 @@ function Tabs({ active }: { active: 'review' | 'released' }) {
     <Link
       href={href}
       aria-current={active === key ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold ${
-        active === key ? 'border-primary text-primary' : 'border-transparent text-ink-muted hover:text-ink'
+      className={`inline-flex min-h-10 items-center rounded-md px-4 text-sm font-semibold transition-colors ${
+        active === key ? 'bg-surface text-ink shadow-xs ring-1 ring-line' : 'text-ink-muted hover:text-ink'
       }`}
     >
       {label}
     </Link>
   );
   return (
-    <nav aria-label="Review lists" className="flex gap-1 border-b border-border">
+    <nav aria-label="Review lists" className="mb-6 inline-flex gap-1 rounded-lg bg-sunken p-1">
       {tab('review', 'To review', '/staff/review')}
       {tab('released', 'Released', '/staff/review?tab=released')}
     </nav>
@@ -49,8 +52,8 @@ export default async function ReviewPage({ searchParams }: PageProps<'/staff/rev
       .limit(40);
 
     return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-ink">Pathologist review</h1>
+      <div>
+        <PageHeader eyebrow="Pathology" title="Pathologist review" description="Released reports. Amend issues a new signed version with a reason; the old one is superseded." />
         <Tabs active="released" />
         <ul className="space-y-3">
           {released?.map((o) => {
@@ -63,6 +66,7 @@ export default async function ReviewPage({ searchParams }: PageProps<'/staff/rev
                       Report v{current.version} · signed {formatDhakaDateTime(current.signed_at)}
                     </span>
                     <a href={`/staff/reports/${current.id}/pdf`} target="_blank" rel="noopener" className={secondaryButtonClass}>
+                      <FileText aria-hidden="true" />
                       View PDF<span className="sr-only"> for {o.order_no}</span>
                     </a>
                     <ActionForm
@@ -91,10 +95,15 @@ export default async function ReviewPage({ searchParams }: PageProps<'/staff/rev
     .limit(100);
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-ink">Pathologist review</h1>
+    <div>
+      <PageHeader
+        eyebrow="Pathology"
+        title="Pathologist review"
+        description="Results waiting for your sign-off. Open an order to e-sign and release, or send it back for a re-test."
+        actions={<CountPill n={toReview?.length ?? 0} label="to review" />}
+      />
       <Tabs active="review" />
-      {!toReview?.length && <p className="text-ink-muted">No results waiting for review.</p>}
+      {!toReview?.length && <EmptyState icon={Stethoscope} title="Nothing waiting for review" description="Results submitted by the lab appear here." />}
       <ul className="space-y-3">
         {toReview?.map((o) => <OrderCard key={o.id} order={o} href={`/staff/review?order=${o.id}`} />)}
       </ul>
@@ -122,43 +131,40 @@ async function ReviewOrder({ orderId }: { orderId: string }) {
 
   return (
     <div className="space-y-6">
-      <p>
-        <Link href="/staff/review" className={linkClass}>
-          ← Back to review list
-        </Link>
-      </p>
-      <div className="rounded-xl border border-border bg-surface p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h1 className="font-mono text-xl font-bold text-ink">{order.order_no}</h1>
-            <p className="text-ink">
-              {order.patients?.full_name} · <span className="font-mono">{order.patients?.patient_code}</span> · {order.patients?.age_years} y ·{' '}
-              {order.patients?.sex}
-            </p>
-            <p className="text-sm text-ink-muted">Resulted {order.resulted_at ? formatDhakaDateTime(order.resulted_at) : '—'}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {order.branches && <BranchBadge name={order.branches.name} code={order.branches.code} />}
-            <StatusBadge status={order.status} />
-          </div>
-        </div>
-        <p className="mt-3 text-sm text-ink">
-          {count} values, <strong>{abnormal} outside the reference range</strong>.
-          {order.retest_count > 0 && ` Re-tested ${order.retest_count}× (last reason: ${order.retest_reason}).`}
-        </p>
-      </div>
+      <OrderHeader
+        back={{ href: '/staff/review', label: 'Back to review list' }}
+        orderNo={order.order_no}
+        status={order.status}
+        retestCount={order.retest_count}
+        retestReason={order.retest_reason}
+        patient={order.patients}
+        branch={order.branches}
+        meta={[
+          { label: 'Registered', value: formatDhakaDateTime(order.created_at) },
+          { label: 'Resulted', value: order.resulted_at ? formatDhakaDateTime(order.resulted_at) : '—' },
+          {
+            label: 'Values',
+            value: (
+              <>
+                {count} · <span className={abnormal > 0 ? 'font-semibold text-danger' : ''}>{abnormal} outside range</span>
+              </>
+            ),
+          },
+        ]}
+      />
 
       {items.map((item) => (
-        <section key={item.id} aria-labelledby={`t-${item.id}`} className="space-y-2 rounded-xl border border-border bg-surface p-4">
-          <h2 id={`t-${item.id}`} className="font-semibold text-ink">
-            {item.test_catalog?.name} ({item.test_code})
+        <section key={item.id} aria-labelledby={`t-${item.id}`} className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 id={`t-${item.id}`} className="mb-3 flex items-center gap-2 font-semibold text-ink">
+            {item.test_catalog?.name}
+            <span className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-xs font-semibold text-ink-2">{item.test_code}</span>
           </h2>
           <ResultsTable caption={`${item.test_code} results`} rows={[...item.results].sort((a, b) => a.analyte.localeCompare(b.analyte))} />
         </section>
       ))}
 
       {order.status === 'resulted' ? (
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs sm:flex-row sm:items-start">
           <ActionForm
             action={releaseReport}
             fields={{ orderId: order.id }}

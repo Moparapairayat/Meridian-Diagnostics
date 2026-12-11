@@ -33,6 +33,7 @@ export function ForgotPasswordForm() {
           Work email
         </label>
         <IconInput
+          filled
           icon="mail"
           id="email"
           name="email"
@@ -44,7 +45,9 @@ export function ForgotPasswordForm() {
           aria-invalid={state.error ? true : undefined}
         />
       </div>
-      <SubmitButton pendingText="Sending…">Send reset link</SubmitButton>
+      <SubmitButton pendingText="Sending…" variant="dark" pill>
+        Send reset link
+      </SubmitButton>
     </form>
   );
 }

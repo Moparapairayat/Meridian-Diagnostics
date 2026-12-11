@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Barcode } from '@/components/staff/Barcode';
 import { PrintButton } from '@/components/staff/PrintButton';
-import { secondaryButtonClass } from '@/components/ui/styles';
+import { PageHeader } from '@/components/ui/primitives';
 import { requireRole } from '@/lib/auth/staff';
 import { UUID_RE, formatDhakaDate, initials } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
@@ -34,20 +33,17 @@ export default async function LabelsPage({ params }: PageProps<'/staff/labels/[o
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3 print:hidden">
-        <h1 className="text-2xl font-bold text-ink">Barcode labels</h1>
-        <p className="text-ink-muted">
-          Order <span className="font-mono">{order.order_no}</span> · {items.length} label{items.length === 1 ? '' : 's'}. Labels print at 50 × 25 mm, one per page.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <PrintButton />
-          <Link href={`/staff/patients/${order.patients.id}`} className={secondaryButtonClass}>
-            Back to patient
-          </Link>
-        </div>
+      <div className="print:hidden">
+        <PageHeader
+          back={{ href: `/staff/patients/${order.patients.id}`, label: 'Back to patient' }}
+          eyebrow={`${order.order_no} · ${items.length} label${items.length === 1 ? '' : 's'}`}
+          title="Barcode labels"
+          description="Stick each label on its tube in front of the patient. Labels print at 50 × 25 mm, one per page."
+          actions={<PrintButton />}
+        />
       </div>
 
-      <ul className="flex flex-wrap gap-4 print:block">
+      <ul className="flex flex-wrap gap-4 rounded-xl border border-line bg-surface p-6 shadow-xs print:block print:border-0 print:p-0 print:shadow-none">
         {items.map((item) => (
           <li
             key={item.sample_barcode}

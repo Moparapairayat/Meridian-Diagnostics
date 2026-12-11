@@ -2,28 +2,28 @@
 
 import { useState, type ComponentProps } from 'react';
 import { Eye, EyeOff, Lock, Mail, type LucideIcon } from 'lucide-react';
-import { inputClass } from './styles';
+import { filledInputClass, inputClass } from './styles';
 
 const ICONS = { mail: Mail, lock: Lock } as const satisfies Record<string, LucideIcon>;
 
 /** Input with a leading icon. The icon is decorative; the <label> names the field. */
-export function IconInput({ icon, className = '', ...props }: ComponentProps<'input'> & { icon: keyof typeof ICONS }) {
+export function IconInput({ icon, className = '', filled = false, ...props }: ComponentProps<'input'> & { icon: keyof typeof ICONS; filled?: boolean }) {
   const Icon = ICONS[icon];
   return (
     <div className="relative">
-      <Icon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-[1.05rem] -translate-y-1/2 text-ink-muted" />
-      <input {...props} className={`${inputClass} pl-10 ${className}`} />
+      <Icon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-[1.05rem] -translate-y-1/2 text-ink-muted" />
+      <input {...props} className={`${filled ? filledInputClass : inputClass} pl-11 ${className}`} />
     </div>
   );
 }
 
 /** Password input with a show/hide button (keyboard and screen-reader friendly). */
-export function PasswordInput(props: ComponentProps<'input'>) {
+export function PasswordInput({ filled = false, ...props }: ComponentProps<'input'> & { filled?: boolean }) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Lock aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-[1.05rem] -translate-y-1/2 text-ink-muted" />
-      <input {...props} type={visible ? 'text' : 'password'} className={`${inputClass} pr-12 pl-10`} />
+      <Lock aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-[1.05rem] -translate-y-1/2 text-ink-muted" />
+      <input {...props} type={visible ? 'text' : 'password'} className={`${filled ? filledInputClass : inputClass} pr-12 pl-11`} />
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}

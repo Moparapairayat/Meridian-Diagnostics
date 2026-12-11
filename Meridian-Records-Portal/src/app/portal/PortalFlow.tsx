@@ -3,14 +3,14 @@
 import { useActionState, useEffect, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { LoaderCircle, Mail, MessageSquareText, RotateCcw, Smartphone } from 'lucide-react';
-import { buttonClass, choiceClass, inputClass, labelClass } from '@/components/ui/styles';
+import { buttonClass, choiceClass, filledInputClass, labelClass } from '@/components/ui/styles';
 import { t, type Lang } from '@/lib/i18n';
 import { portalAction, type PortalState } from './actions';
 
-function Submit({ label, pending: pendingLabel, intent, variant = 'primary' }: { label: string; pending: string; intent: string; variant?: 'primary' | 'secondary' }) {
+function Submit({ label, pending: pendingLabel, intent, variant = 'dark' }: { label: string; pending: string; intent: string; variant?: 'dark' | 'secondary' }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" name="intent" value={intent} disabled={pending} className={buttonClass({ variant, size: 'lg', full: true })}>
+    <button type="submit" name="intent" value={intent} disabled={pending} className={buttonClass({ variant, size: 'lg', full: true, pill: true })}>
       {pending && <LoaderCircle aria-hidden="true" className="animate-spin" />}
       {pending ? pendingLabel : label}
     </button>
@@ -90,7 +90,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
               spellCheck={false}
               placeholder="MD-2026-00012"
               aria-describedby="patientCode-hint"
-              className={`${inputClass} tabular font-mono tracking-wide uppercase`}
+              className={`${filledInputClass} tabular font-mono tracking-wide uppercase`}
             />
             <p id="patientCode-hint" className="text-sm text-ink-muted">
               {t(lang, 'portal.patientIdHint')}
@@ -100,7 +100,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
             <label htmlFor="phone" className={labelClass}>
               {t(lang, 'portal.phone')}
             </label>
-            <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01712345678" aria-describedby="phone-hint" className={`${inputClass} tabular`} />
+            <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01712345678" aria-describedby="phone-hint" className={`${filledInputClass} tabular`} />
             <p id="phone-hint" className="text-sm text-ink-muted">
               {t(lang, 'portal.phoneHint')}
             </p>
@@ -166,7 +166,7 @@ export function PortalFlow({ lang, initial }: { lang: Lang; initial: PortalState
               maxLength={6}
               placeholder="••••••"
               aria-describedby="code-hint"
-              className={`${inputClass} tabular h-16 text-center font-mono text-[1.75rem] font-semibold tracking-[0.5em] placeholder:tracking-[0.5em]`}
+              className={`${filledInputClass} tabular h-16 text-center font-mono text-[1.75rem] font-semibold tracking-[0.5em] placeholder:tracking-[0.5em]`}
             />
             <p id="code-hint" className="text-sm text-ink-muted">
               {t(lang, 'portal.codeHint')}

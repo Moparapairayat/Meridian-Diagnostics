@@ -460,3 +460,22 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 ### Known issues
 - Without a verified domain, Resend only delivers to the account owner, so the plus-address demo accounts need the domain.
 - The live checks above left `failed` rows in `notifications`. They are expected and show in the manager's notification log (Phase 9).
+
+## UI redesign: "Calm Clinical" (2026-12-11)
+
+### What changed
+- Design tokens: warm off-white canvas, deep teal ink, Fraunces / Noto Serif Bengali display font.
+- `/` now redirects to `/portal`. The patient portal is the front door, and the staff sign-in link sits in its footer.
+- Test preparation moved from the portal home to its own page, `/portal/preparation`.
+- Auth pages (`/login`, `/forgot-password`, `/reset-password`, `/portal`) use one centred card (`components/auth/AuthShell.tsx`):
+  - white form panel on the left
+  - a teal hero on the right with decorative, fictional product cards (hidden from screen readers and below `lg`)
+- Staff area: white sidebar, top bar with search, an Overview dashboard (stat cards, pipeline, orders by branch, latest orders), and restyled worklists, patient record, search, register and labels.
+- Verify and privacy pages restyled.
+
+### Deviation from the spec
+- The "Demo – synthetic data only" banner (SPEC 7.6) was removed at the client's request. The PDF watermark, the auth footer text and the "(Demo)" labels in emails still mark the data as synthetic.
+
+### Known issues
+- The lab detail page still overflows a little at 360 px. This needs a live `in_lab` order to debug.
+- The Supabase Free project pauses after about a week without traffic. Restore it in the dashboard; once deployed, the daily cron keeps it awake.

@@ -58,8 +58,8 @@ export function RegisterForm({ tests }: { tests: CatalogTest[] }) {
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2" aria-labelledby="patient-heading">
-        <h2 id="patient-heading" className="text-lg font-semibold text-ink sm:col-span-2">
+      <section className="grid gap-4 rounded-xl border border-line bg-surface p-5 shadow-xs sm:p-6 sm:grid-cols-2" aria-labelledby="patient-heading">
+        <h2 id="patient-heading" className="text-[1.02rem] font-semibold text-ink sm:col-span-2">
           Patient details
         </h2>
         <div className="space-y-1.5 sm:col-span-2">
@@ -123,15 +123,15 @@ export function RegisterForm({ tests }: { tests: CatalogTest[] }) {
         </div>
       </section>
 
-      <section aria-labelledby="tests-heading" className="space-y-2">
-        <h2 id="tests-heading" className="text-lg font-semibold text-ink">
+      <section aria-labelledby="tests-heading" className="space-y-2 rounded-xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 id="tests-heading" className="text-[1.02rem] font-semibold text-ink">
           Order
         </h2>
         <TestPicker tests={tests} defaultSelected={v?.tests} error={e.tests} />
       </section>
 
-      <section aria-labelledby="consent-heading" className="space-y-3 rounded-md border border-border bg-surface p-4">
-        <h2 id="consent-heading" className="text-lg font-semibold text-ink">
+      <section aria-labelledby="consent-heading" className="space-y-3 rounded-xl border border-line bg-surface p-5 shadow-xs sm:p-6">
+        <h2 id="consent-heading" className="text-[1.02rem] font-semibold text-ink">
           Consent
         </h2>
         <label className="flex items-start gap-3">
@@ -153,7 +153,7 @@ export function RegisterForm({ tests }: { tests: CatalogTest[] }) {
         </label>
       </section>
 
-      <div className="sm:max-w-xs">
+      <div className="sticky bottom-4 z-10 rounded-xl border border-line bg-surface/95 p-3 shadow-md backdrop-blur sm:max-w-sm">
         <SubmitButton pendingText="Registering…">Register and create order</SubmitButton>
       </div>
     </form>

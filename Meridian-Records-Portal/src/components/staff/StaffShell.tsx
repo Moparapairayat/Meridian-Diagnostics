@@ -7,7 +7,7 @@ import {
   BookOpen,
   ChartColumn,
   FlaskConical,
-  House,
+  LayoutDashboard,
   LogOut,
   Menu,
   ScrollText,
@@ -22,7 +22,7 @@ import { Logo } from '@/components/ui/Logo';
 import type { NavItem } from '@/lib/auth/roles';
 
 const ICONS: Record<string, LucideIcon> = {
-  '/staff': House,
+  '/staff': LayoutDashboard,
   '/staff/register': UserPlus,
   '/staff/search': Search,
   '/staff/collection': TestTubeDiagonal,
@@ -49,15 +49,22 @@ function initialsOf(name: string): string {
     .join('');
 }
 
-function NavList({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const all = [{ href: '/staff', label: 'Home', description: '' }, ...items];
-  const isActive = (href: string) => (href === '/staff' ? pathname === '/staff' : pathname === href || pathname.startsWith(`${href}/`));
+/** Workflow screens first, then reference screens below a divider. */
+function splitNav(items: readonly NavItem[]) {
+  const reference = new Set(['/staff/search', '/staff/knowledge']);
+  return {
+    work: [{ href: '/staff', label: 'Overview', description: '' }, ...items.filter((i) => !reference.has(i.href))],
+    reference: items.filter((i) => reference.has(i.href)),
+  };
+}
 
+function NavLinks({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const isActive = (href: string) => (href === '/staff' ? pathname === '/staff' : pathname === href || pathname.startsWith(`${href}/`));
   return (
-    <ul className="space-y-0.5">
-      {all.map((item) => {
-        const Icon = ICONS[item.href] ?? House;
+    <ul className="space-y-1">
+      {items.map((item) => {
+        const Icon = ICONS[item.href] ?? LayoutDashboard;
         const active = isActive(item.href);
         return (
           <li key={item.href}>
@@ -65,11 +72,11 @@ function NavList({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
-              className={`group flex min-h-11 items-center gap-3 rounded-md px-3 text-[0.95rem] font-medium transition-colors ${
-                active ? 'bg-surface text-ink shadow-xs ring-1 ring-line' : 'text-ink-2 hover:bg-[#ece7df] hover:text-ink'
+              className={`group flex min-h-11 items-center gap-3 rounded-md px-3.5 text-[0.95rem] font-medium transition-colors ${
+                active ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-canvas hover:text-ink'
               }`}
             >
-              <Icon aria-hidden="true" className={`size-[1.15rem] shrink-0 ${active ? 'text-primary' : 'text-ink-muted group-hover:text-ink-2'}`} />
+              <Icon aria-hidden="true" className={`size-[1.15rem] shrink-0 ${active ? 'text-white' : 'text-ink-muted group-hover:text-primary'}`} />
               {item.label}
             </Link>
           </li>
@@ -79,42 +86,49 @@ function NavList({ items, onNavigate }: { items: readonly NavItem[]; onNavigate?
   );
 }
 
-function UserCard({ user }: { user: ShellUser }) {
+function SidebarBody({ items, user, onNavigate }: { items: readonly NavItem[]; user: ShellUser; onNavigate?: () => void }) {
+  const { work, reference } = splitNav(items);
   return (
-    <div className="rounded-[12px] border border-line bg-surface p-3 shadow-xs">
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink">
-          {initialsOf(user.fullName)}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
-          <p className="truncate text-xs text-ink-muted">
-            {user.roleLabel} · <span className="sr-only">Branch: </span>
-            {user.branchName} ({user.branchCode})
-          </p>
-        </div>
+    <>
+      <nav aria-label="Staff" className="flex-1 overflow-y-auto">
+        <NavLinks items={work} onNavigate={onNavigate} />
+        {reference.length > 0 && (
+          <>
+            <hr className="my-5 border-line" />
+            <NavLinks items={reference} onNavigate={onNavigate} />
+          </>
+        )}
+      </nav>
+      <div className="rounded-lg border border-[#cfe3e1] bg-primary-soft/60 p-4">
+        <p className="text-sm font-semibold text-ink">{user.branchName} branch</p>
+        <p className="mt-0.5 text-xs text-ink-2">Signed in as {user.roleLabel.toLowerCase()}. Sessions end after 15 minutes idle.</p>
+        <form action="/auth/signout" method="post" className="mt-3">
+          <button
+            type="submit"
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-surface text-sm font-semibold text-ink-2 shadow-xs ring-1 ring-line transition-colors hover:text-ink hover:ring-line-strong"
+          >
+            <LogOut aria-hidden="true" className="size-4" />
+            Sign out
+          </button>
+        </form>
       </div>
-      <form action="/auth/signout" method="post" className="mt-3">
-        <button
-          type="submit"
-          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-[8px] border border-line-strong text-sm font-semibold text-ink-2 transition-colors hover:border-ink-muted hover:bg-canvas hover:text-ink"
-        >
-          <LogOut aria-hidden="true" className="size-4" />
-          Sign out
-        </button>
-      </form>
-    </div>
+    </>
   );
 }
 
+const today = () =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
+
 /**
- * Staff navigation: a calm sidebar on large screens and a slide-over drawer on
- * phones. Shows only the role's screens (SPEC 11).
+ * Staff frame: white sidebar (desktop) or slide-over menu (phone), a top bar
+ * with search, date and the signed-in person, then the page.
  */
-export function StaffShell({ items, user }: { items: readonly NavItem[]; user: ShellUser }) {
+export function StaffShell({ items, user, children }: { items: readonly NavItem[]; user: ShellUser; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const [date] = useState(today);
+  const canSearch = items.some((i) => i.href === '/staff/search');
 
   useEffect(() => {
     if (!open) return;
@@ -146,54 +160,77 @@ export function StaffShell({ items, user }: { items: readonly NavItem[]; user: S
   }, [open]);
 
   return (
-    <>
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-[17rem] shrink-0 flex-col border-r border-line bg-[#f4f1ec] px-4 py-5 lg:flex print:hidden">
-        <Link href="/staff" className="mb-7 rounded-lg px-2">
+    <div className="flex min-h-dvh flex-1">
+      <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-line bg-surface px-5 py-6 lg:flex print:hidden">
+        <Link href="/staff" className="mb-8 rounded-lg px-1.5">
           <Logo subtitle="Records Portal" />
         </Link>
-        <p className="mb-2 px-3 text-[0.7rem] font-semibold tracking-widest text-ink-muted uppercase">Workspace</p>
-        <nav aria-label="Staff" className="flex-1 overflow-y-auto">
-          <NavList items={items} />
-        </nav>
-        <UserCard user={user} />
+        <SidebarBody items={items} user={user} />
       </aside>
 
-      {/* Mobile top bar */}
-      <div className="flex items-center justify-between border-b border-line bg-surface/90 px-4 py-2.5 backdrop-blur lg:hidden print:hidden">
-        <Link href="/staff" className="rounded-lg">
-          <Logo />
-        </Link>
-        <button
-          ref={menuButton}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={open}
-          aria-controls="staff-drawer"
-          className="flex min-h-11 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-sm font-semibold text-ink"
-        >
-          <Menu aria-hidden="true" className="size-5" />
-          Menu
-        </button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10 print:hidden">
+          <button
+            ref={menuButton}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="staff-drawer"
+            aria-label="Open menu"
+            className="grid size-11 place-items-center rounded-md border border-line-strong text-ink lg:hidden"
+          >
+            <Menu aria-hidden="true" className="size-5" />
+          </button>
+          <Link href="/staff" className="rounded-lg lg:hidden">
+            <Logo />
+          </Link>
+
+          {canSearch && (
+            <Link
+              href="/staff/search"
+              className="hidden min-h-11 max-w-md flex-1 items-center gap-2.5 rounded-md border border-line bg-canvas px-3.5 text-sm text-ink-muted transition-colors hover:border-line-strong hover:text-ink-2 md:flex"
+            >
+              <Search aria-hidden="true" className="size-4" />
+              Search patients by ID, phone or name…
+            </Link>
+          )}
+
+          <div className="ml-auto flex items-center gap-3">
+            <span suppressHydrationWarning className="hidden rounded-full bg-canvas px-3 py-1.5 text-xs font-medium text-ink-2 ring-1 ring-line sm:inline-flex">
+              {date} · Dhaka
+            </span>
+            <span className="flex items-center gap-2.5">
+              <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-ink ring-2 ring-surface">
+                {initialsOf(user.fullName)}
+              </span>
+              <span className="hidden leading-tight sm:block">
+                <span className="block text-sm font-semibold text-ink">{user.fullName}</span>
+                <span className="block text-xs text-ink-muted">
+                  {user.roleLabel} · <span className="sr-only">Branch: </span>
+                  {user.branchCode}
+                </span>
+              </span>
+            </span>
+          </div>
+        </header>
+
+        {children}
       </div>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Staff menu" id="staff-drawer">
           <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-[2px]" />
-          <div ref={panel} className="relative flex h-full w-[85%] max-w-xs animate-slide-in flex-col bg-[#f4f1ec] px-4 py-5 shadow-lg">
-            <div className="mb-6 flex items-center justify-between">
+          <div ref={panel} className="relative flex h-full w-[85%] max-w-xs animate-slide-in flex-col bg-surface px-5 py-6 shadow-lg">
+            <div className="mb-7 flex items-center justify-between">
               <Logo subtitle="Records Portal" />
               <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-sunken" aria-label="Close menu">
                 <X aria-hidden="true" className="size-5" />
               </button>
             </div>
-            <nav aria-label="Staff" className="flex-1 overflow-y-auto">
-              <NavList items={items} onNavigate={() => setOpen(false)} />
-            </nav>
-            <UserCard user={user} />
+            <SidebarBody items={items} user={user} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { TestPicker, type CatalogTest } from '@/components/staff/TestPicker';
 import { Notice } from '@/components/ui/Notice';
 import { SubmitButton } from '@/components/ui/SubmitButton';
@@ -13,14 +14,18 @@ export function NewOrderForm({ patientId, tests }: { patientId: string; tests: C
 
   if (!open && !state.error) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={primaryButtonClass}>
-        New order
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong bg-surface/60 px-5 py-4">
+        <p className="text-sm text-ink-2">Returning patient? Add tests to a new order. Details stay as registered.</p>
+        <button type="button" onClick={() => setOpen(true)} className={primaryButtonClass}>
+          <Plus aria-hidden="true" />
+          New order
+        </button>
+      </div>
     );
   }
 
   return (
-    <form key={state.attempt} action={formAction} className="space-y-4 rounded-xl border border-border bg-surface p-4">
+    <form key={state.attempt} action={formAction} className="space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
       <h2 className="text-lg font-semibold text-ink">New order</h2>
       <p className="text-sm text-ink-muted">Patient details are already on file. Choose the tests only.</p>
       {state.error && <Notice tone="error">{state.error}</Notice>}

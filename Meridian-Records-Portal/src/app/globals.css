@@ -65,6 +65,17 @@
   --animate-fade-up: fade-up 360ms var(--ease-out-soft) both;
   --animate-fade-in: fade-in 240ms ease-out both;
   --animate-slide-in: slide-in 280ms var(--ease-out-soft) both;
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
 
   @keyframes fade-up {
     from {

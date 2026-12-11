@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Printer, TestTubeDiagonal, Truck } from 'lucide-react';
 import { ActionForm } from '@/components/staff/ActionForm';
+import { CountPill } from '@/components/ui/dashboard';
+import { EmptyState, PageHeader, SectionTitle } from '@/components/ui/primitives';
 import { OrderCard, WORKLIST_SELECT } from '@/components/staff/OrderCard';
 import { secondaryButtonClass } from '@/components/ui/styles';
 import { requireRole } from '@/lib/auth/staff';
@@ -19,21 +22,21 @@ export default async function CollectionPage() {
   ]);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Sample collection</h1>
-        <p className="mt-1 text-ink-muted">Print the labels, collect the sample, then send it to the central lab.</p>
-      </div>
+    <div className="space-y-10">
+      <PageHeader
+        eyebrow="Worklist · all branches"
+        title="Sample collection"
+        description="Print the labels, collect the sample in front of the patient, then send it to the central lab."
+      />
 
       <section aria-labelledby="collect-heading" className="space-y-3">
-        <h2 id="collect-heading" className="text-lg font-semibold text-ink">
-          To collect ({toCollect?.length ?? 0})
-        </h2>
-        {!toCollect?.length && <p className="text-ink-muted">No orders waiting for collection.</p>}
+        <SectionTitle id="collect-heading" aside={<CountPill n={toCollect?.length ?? 0} />}>To collect</SectionTitle>
+        {!toCollect?.length && <EmptyState icon={TestTubeDiagonal} title="Nothing to collect" description="New orders from reception appear here." />}
         <ul className="space-y-3">
           {toCollect?.map((order) => (
             <OrderCard key={order.id} order={order}>
               <Link href={`/staff/labels/${order.id}`} className={secondaryButtonClass}>
+                <Printer aria-hidden="true" />
                 Print labels
               </Link>
               <ActionForm action={markCollected} fields={{ orderId: order.id }} label="Mark collected" pendingLabel="Saving…" />
@@ -43,10 +46,8 @@ export default async function CollectionPage() {
       </section>
 
       <section aria-labelledby="send-heading" className="space-y-3">
-        <h2 id="send-heading" className="text-lg font-semibold text-ink">
-          Collected, ready for the lab ({toSend?.length ?? 0})
-        </h2>
-        {!toSend?.length && <p className="text-ink-muted">Nothing waiting to be sent.</p>}
+        <SectionTitle id="send-heading" aside={<CountPill n={toSend?.length ?? 0} />}>Collected, ready for the lab</SectionTitle>
+        {!toSend?.length && <EmptyState icon={Truck} title="Nothing waiting to be sent" description="Collected samples appear here until you send them to the lab." />}
         <ul className="space-y-3">
           {toSend?.map((order) => (
             <OrderCard key={order.id} order={order}>
