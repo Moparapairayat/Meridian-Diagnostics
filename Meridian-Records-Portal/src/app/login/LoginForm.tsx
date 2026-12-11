@@ -15,19 +15,27 @@ export interface DemoAccount {
   branch: string;
 }
 
-export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?: DemoAccount[] }) {
+export function LoginForm({ next, demoAccounts, demoPassword }: { next: string; demoAccounts?: DemoAccount[]; demoPassword?: string }) {
   const [state, formAction] = useActionState<LoginState, FormData>(login, {});
   const emailRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  // Demo helper: fills the email only. The password is never shown or filled.
+  // Demo helper (demo mode only): fills the demo email, and with a demo
+  // password configured, fills it too and signs in straight away.
   const fillAccount = (email: string) => {
     if (emailRef.current) emailRef.current.value = email;
-    document.getElementById('password')?.focus();
+    const password = document.getElementById('password') as HTMLInputElement | null;
+    if (demoPassword && password) {
+      password.value = demoPassword;
+      formRef.current?.requestSubmit();
+    } else {
+      password?.focus();
+    }
   };
 
   return (
     <div className="space-y-5">
-      <form action={formAction} className="space-y-4" noValidate>
+      <form ref={formRef} action={formAction} className="space-y-4" noValidate>
         {state.error && <Alert tone="danger">{state.error}</Alert>}
         <input type="hidden" name="next" value={next} />
         <div className="space-y-1.5">
@@ -67,13 +75,12 @@ export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?:
         </div>
       </form>
 
-
       {demoAccounts && demoAccounts.length > 0 && (
         <details className="group rounded-lg border border-line bg-surface shadow-xs">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 text-sm font-semibold whitespace-nowrap text-ink [&::-webkit-details-marker]:hidden">
             <UsersRound aria-hidden="true" className="size-4 text-primary" />
             Demo accounts
-            <span className="ml-auto text-xs font-normal text-ink-muted">Email only</span>
+            <span className="ml-auto text-xs font-normal whitespace-nowrap text-ink-muted">{demoPassword ? 'One click' : 'Email only'}</span>
             <ChevronRight aria-hidden="true" className="size-4 text-ink-muted transition-transform group-open:rotate-90" />
           </summary>
           <ul className="border-t border-line p-1.5">
@@ -93,7 +100,16 @@ export function LoginForm({ next, demoAccounts }: { next: string; demoAccounts?:
               </li>
             ))}
           </ul>
-          <p className="border-t border-line px-4 py-3 text-xs text-ink-muted">All demo accounts share the demo password for this deployment. All data is synthetic.</p>
+          <p className="border-t border-line px-4 py-3 text-xs text-ink-muted">
+            {demoPassword ? (
+              <>
+                Pick an account to sign in. All demo accounts use the password{' '}
+                <code className="rounded bg-sunken px-1.5 py-0.5 font-mono text-ink">{demoPassword}</code>. All data is synthetic.
+              </>
+            ) : (
+              'All demo accounts share the demo password for this deployment. All data is synthetic.'
+            )}
+          </p>
         </details>
       )}
     </div>

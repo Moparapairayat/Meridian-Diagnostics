@@ -31,6 +31,16 @@ function demoAccounts(): DemoAccount[] | undefined {
   return DEMO.map((d) => ({ email: `${inbox.slice(0, at)}+${d.tag}@${inbox.slice(at + 1)}`, role: d.role, branch: d.branch }));
 }
 
+/**
+ * Demo mode only: the shared demo staff password, shown on the page so an
+ * assessor can sign in with one click. It must be a throwaway demo password,
+ * never a personal one, because it is public in demo mode.
+ */
+function demoPassword(): string | undefined {
+  if (process.env.NEXT_PUBLIC_DEMO_MODE !== 'true') return undefined;
+  return process.env.SEED_DEMO_PASSWORD || undefined;
+}
+
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const params = await searchParams;
   const reasonKey = typeof params.reason === 'string' ? params.reason : undefined;
@@ -55,7 +65,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
             That link is invalid or has expired. Request a new password reset link.
           </Alert>
         )}
-        <LoginForm next={next} demoAccounts={demoAccounts()} />
+        <LoginForm next={next} demoAccounts={demoAccounts()} demoPassword={demoPassword()} />
       </div>
     </AuthCard>
   );

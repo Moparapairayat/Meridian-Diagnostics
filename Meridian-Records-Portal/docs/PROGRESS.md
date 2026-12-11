@@ -491,3 +491,8 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - Sidebar: General / Work / Reference sections, gold count badges on Collection, Lab worklist and Review, and a Log out row. Top bar: "Hello, <name>" greeting and a rounded search link.
 - Only counts, codes, names and statuses are shown; no result values (data minimisation). Revenue, appointments and doctor lists from the reference design were left out because they are outside the spec.
 - How to test: sign in as each demo role and open `/staff` at 360 px, 1024 px and 1440 px; check there is no sideways scroll, the badges match the worklists, and arrow keys move the chart marker.
+
+## One-click staff demo sign-in (2026-12-11)
+- In demo mode the "Demo accounts" list on `/login` now signs in with one click: it fills the demo email and the shared demo password and submits. The password is shown in the list so an assessor can also type it.
+- The password comes from `SEED_DEMO_PASSWORD`, which is therefore public in demo mode and must be a throwaway demo password (set locally to `Meridian-Demo-2026`; the six demo staff users were updated to it with the admin API, no re-seed). Set `SEED_DEMO_PASSWORD` and `DEMO_INBOX` on Vercel too.
+- Trade-off: on a public demo deployment anyone with the link can sign in as any demo role, including manager. Acceptable only because all data is synthetic; with `NEXT_PUBLIC_DEMO_MODE` off the helper disappears.
