@@ -8,12 +8,14 @@ export function AuthCard({
   intro,
   children,
   footer,
+  footerOnWide = true,
 }: {
   eyebrow?: string;
   title: string;
   intro?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  footerOnWide?: boolean;
 }) {
   return (
     <AuthShell
@@ -27,14 +29,17 @@ export function AuthCard({
       <p className="eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{eyebrow}</p>
       <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{title}</h1>
       {intro && <p className="mt-1.5 text-[0.95rem] text-ink-muted">{intro}</p>}
-      <div className="mt-6">{children}</div>
-      <div className="mt-5 text-center text-sm text-ink-muted">
-        {footer ?? (
-          <Link href="/portal" className="inline-flex min-h-6 items-center gap-1 hover:text-ink">
-            Looking for your report? <span className="font-semibold text-ink underline underline-offset-4">Patient portal</span>
-          </Link>
-        )}
-      </div>
+      <div className="mt-5">{children}</div>
+      {/* footerOnWide=false: hide it on wide screens, where the hero already links to the portal. */}
+      {footer !== null && (
+        <div className={`mt-5 text-center text-sm text-ink-muted ${footerOnWide ? '' : 'lg:hidden'}`}>
+          {footer ?? (
+            <Link href="/portal" className="inline-flex min-h-6 items-center gap-1 hover:text-ink">
+              Looking for your report? <span className="font-semibold text-ink underline underline-offset-4">Patient portal</span>
+            </Link>
+          )}
+        </div>
+      )}
     </AuthShell>
   );
 }

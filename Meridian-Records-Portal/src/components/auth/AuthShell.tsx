@@ -65,24 +65,24 @@ export function AuthShell({
   return (
     <div className="relative flex min-h-dvh flex-1 flex-col items-center justify-center bg-[#efebe5] sm:p-5">
       {/* Decorative DNA helices in the empty space either side of the card (wide screens only). */}
-      <DnaHelix className="absolute top-1/2 left-[calc((100%_-_60rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:left-[calc((100%_-_68rem)/4_-_35px)]" />
-      <DnaHelix turnSeconds={7.5} className="absolute top-1/2 right-[calc((100%_-_60rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:right-[calc((100%_-_68rem)/4_-_35px)]" />
+      <DnaHelix className="absolute top-1/2 left-[calc((100%_-_56rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:left-[calc((100%_-_62rem)/4_-_35px)]" />
+      <DnaHelix turnSeconds={7.5} className="absolute top-1/2 right-[calc((100%_-_56rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:right-[calc((100%_-_62rem)/4_-_35px)]" />
       {/* Page-level controls (the language switch): beside the logo on phones, the page's top right corner from tablets up. */}
       {topRight && <div className="absolute top-8 right-5 z-10 sm:top-5">{topRight}</div>}
       {/*
         The card: full screen on phones, a narrow card on tablets, and on laptops a
         two-column card with one fixed height (fits the screen, same on every auth page).
       */}
-      <div className="grid w-full overflow-hidden bg-surface max-sm:flex-1 sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:h-[min(46rem,calc(100dvh-2.5rem))] lg:min-h-[36rem] lg:max-w-[60rem] lg:grid-cols-[23.5rem_1fr] 2xl:h-[min(50rem,calc(100dvh-5rem))] 2xl:max-w-[68rem] 2xl:grid-cols-[26rem_1fr]">
-        <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-5 py-6 sm:px-9 sm:py-7 lg:overflow-y-auto lg:short:py-5">
+      <div className="grid w-full overflow-hidden bg-surface max-sm:flex-1 sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:h-[min(40rem,calc(100dvh-2.5rem))] lg:min-h-[36rem] lg:max-w-[56rem] lg:grid-cols-[22.5rem_1fr] 2xl:h-[min(42rem,calc(100dvh-5rem))] 2xl:max-w-[62rem] 2xl:grid-cols-[24rem_1fr]">
+        <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-5 py-6 sm:px-9 sm:py-7 lg:overflow-y-auto lg:px-8 lg:py-5">
           <Link href="/portal" className="self-start rounded-lg">
-            <Logo className="h-16 w-auto sm:h-20 lg:h-22 lg:short:h-16 2xl:h-24" priority />
+            <Logo className="h-16 w-auto sm:h-20 lg:h-[4.5rem] lg:short:h-16 2xl:h-20" priority />
           </Link>
-          <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-8 pb-6 sm:justify-center sm:py-5 lg:short:py-3">
+          <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-8 pb-6 sm:justify-center sm:py-5 lg:py-3">
             <div className="animate-fade-up">{children}</div>
           </div>
           <div className="mx-auto w-full max-w-sm text-center text-xs leading-relaxed text-ink-muted">
-            {footer ?? <>© 2026 Meridian Diagnostics (Demo). Synthetic data only.</>}
+            {footer ?? <>© 2026 Meridian (Demo) · Synthetic data only</>}
           </div>
         </main>
         <Hero copy={hero} scene={scene} bn={bn} />

@@ -43,7 +43,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const reason = reasonKey ? REASON_TEXT[reasonKey] : undefined;
 
   return (
-    <AuthCard title="Welcome back" intro="Sign in with your work email to open your worklist.">
+    <AuthCard title="Welcome back" intro="Sign in with your work email to open your worklist." footerOnWide={false}>
       <div className="space-y-5">
         {reason && (
           <Alert tone={reason.tone} title={reason.title}>
