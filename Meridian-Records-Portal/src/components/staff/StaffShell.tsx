@@ -217,15 +217,15 @@ export function StaffShell({
 
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-line bg-surface px-5 py-6 lg:flex print:hidden">
-        <Link href="/staff" className="mb-8 rounded-lg px-1.5">
+      <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-line-strong/70 bg-surface px-5 pb-6 lg:flex print:hidden">
+        <Link href="/staff" className="-mx-5 mb-6 flex h-18 shrink-0 items-center border-b border-line-strong/70 px-6.5">
           <Logo className="h-12 w-auto" />
         </Link>
         <SidebarBody items={items} user={user} counts={counts} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-18 items-center gap-4 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10 print:hidden">
+        <header className="sticky top-0 z-30 flex h-18 items-center gap-4 border-b border-line-strong/70 bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-10 print:hidden">
           <button
             ref={menuButton}
             type="button"
@@ -245,7 +245,7 @@ export function StaffShell({
             <p className="truncate text-lg font-semibold text-ink">
               Hello, {firstName(user.fullName)} <span aria-hidden="true">👋</span>
             </p>
-            <p className="truncate text-xs text-ink-muted">Welcome to the Meridian staff workspace.</p>
+            <p className="truncate text-xs text-ink-muted">Meridian staff workspace</p>
           </div>
 
           {canSearch && (
@@ -290,7 +290,7 @@ export function StaffShell({
                 {initialsOf(user.fullName)}
               </span>
               <span className="hidden leading-tight sm:block">
-                <span className="block text-sm font-semibold text-ink">{user.fullName}</span>
+                <span className="block text-sm font-semibold whitespace-nowrap text-ink">{user.fullName}</span>
                 <span className="block text-xs text-ink-muted">
                   {user.roleLabel} · <span className="sr-only">Branch: </span>
                   {user.branchCode}
