@@ -163,7 +163,7 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
     <div className="flex min-h-dvh flex-1">
       <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-line bg-surface px-5 py-6 lg:flex print:hidden">
         <Link href="/staff" className="mb-8 rounded-lg px-1.5">
-          <Logo subtitle="Records Portal" />
+          <Logo className="h-12 w-auto" />
         </Link>
         <SidebarBody items={items} user={user} />
       </aside>
@@ -182,7 +182,7 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
             <Menu aria-hidden="true" className="size-5" />
           </button>
           <Link href="/staff" className="rounded-lg lg:hidden">
-            <Logo />
+            <Logo className="h-9 w-auto" />
           </Link>
 
           {canSearch && (
@@ -222,7 +222,7 @@ export function StaffShell({ items, user, children }: { items: readonly NavItem[
           <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-[2px]" />
           <div ref={panel} className="relative flex h-full w-[85%] max-w-xs animate-slide-in flex-col bg-surface px-5 py-6 shadow-lg">
             <div className="mb-7 flex items-center justify-between">
-              <Logo subtitle="Records Portal" />
+              <Logo className="h-10 w-auto" />
               <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-sunken" aria-label="Close menu">
                 <X aria-hidden="true" className="size-5" />
               </button>

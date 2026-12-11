@@ -7,7 +7,7 @@ export function PortalHeader({ lang, children }: { lang: Lang; children?: React.
   return (
     <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-8 sm:pt-7">
       <Link href="/portal" className="rounded-lg" aria-label="Meridian Diagnostics, patient portal">
-        <Logo subtitle={lang === 'bn' ? 'ডায়াগনস্টিকস' : 'Diagnostics'} />
+        <Logo priority />
       </Link>
       <div className="flex items-center gap-2">
         {children}

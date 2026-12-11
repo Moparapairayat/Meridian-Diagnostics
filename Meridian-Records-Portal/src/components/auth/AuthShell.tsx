@@ -65,11 +65,11 @@ export function AuthShell({
     <div className="flex min-h-dvh flex-1 items-center justify-center bg-[#efebe5] sm:p-5">
       <div className="grid w-full overflow-hidden bg-surface max-sm:min-h-dvh sm:max-w-[30rem] sm:rounded-[28px] sm:shadow-xl sm:ring-1 sm:ring-black/5 lg:min-h-[34rem] lg:max-w-[60rem] lg:grid-cols-[23.5rem_1fr]">
         <main id="main" tabIndex={-1} className="flex min-w-0 flex-col px-5 py-6 sm:px-9 sm:py-7">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/portal" className="rounded-lg">
-              <Logo subtitle={bn ? 'ডায়াগনস্টিকস' : 'Diagnostics'} />
+          <div className="flex flex-col gap-3">
+            {topRight && <div className="flex justify-end">{topRight}</div>}
+            <Link href="/portal" className="self-start rounded-lg">
+              <Logo className="h-20 w-auto sm:h-22" priority />
             </Link>
-            {topRight}
           </div>
           <div className="mx-auto flex w-full max-w-sm flex-1 flex-col pt-8 pb-6 sm:justify-center sm:py-5">
             <div className="animate-fade-up">{children}</div>

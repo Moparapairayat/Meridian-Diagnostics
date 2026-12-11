@@ -6,7 +6,7 @@ import { buttonClass } from '@/components/ui/styles';
 export default function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-6 py-20 text-center">
-      <LogoMark className="size-10" />
+      <LogoMark className="h-14 w-auto" />
       <span className="mt-8 grid size-14 place-items-center rounded-full bg-primary-soft text-primary">
         <Compass aria-hidden="true" className="size-7" />
       </span>
