@@ -65,3 +65,8 @@ export const filledInputClass =
   'placeholder:text-ink-muted/80 transition-[background-color,border-color,box-shadow] duration-150 ' +
   'hover:bg-[#ece8e2] focus:border-primary focus:bg-surface focus:outline-none focus:ring-4 focus:ring-primary/15 ' +
   'focus-visible:outline-none aria-[invalid=true]:border-danger';
+
+/** Small pill link for footers: quiet, but clearly clickable (32 px tall). */
+export const chipLinkClass =
+  'inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-canvas px-3 text-xs font-medium text-ink-2 ' +
+  'transition-colors hover:border-brand-gold hover:bg-gold-soft hover:text-ink [&_svg]:size-3.5 [&_svg]:shrink-0';

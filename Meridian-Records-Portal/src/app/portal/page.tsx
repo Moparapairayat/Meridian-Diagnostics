@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, ClipboardList } from 'lucide-react';
+import { ArrowRight, BriefcaseMedical, ClipboardList, ShieldCheck } from 'lucide-react';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { Alert } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 import { getLang } from '@/lib/i18n/server';
+import { chipLinkClass } from '@/components/ui/styles';
 import { getPendingChallenge, getPortalSession } from '@/lib/portal/session';
 import { PortalFlow } from './PortalFlow';
 
 export const metadata: Metadata = { title: 'Patient portal' };
+
 
 export default async function PortalPage({ searchParams }: PageProps<'/portal'>) {
   if (await getPortalSession()) redirect('/portal/reports');
@@ -30,21 +32,24 @@ export default async function PortalPage({ searchParams }: PageProps<'/portal'>)
         cta: { href: '/portal/preparation', label: t(lang, 'portal.prepLink') },
       }}
       footer={
-        <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <Link href="/privacy" className="inline-flex min-h-6 items-center hover:text-ink">
+        <nav aria-label={t(lang, 'portal.moreLinks')} className="flex flex-wrap items-center justify-center gap-2">
+          <Link href="/privacy" className={chipLinkClass}>
+            <ShieldCheck aria-hidden="true" className="text-primary" />
             {t(lang, 'portal.privacyLink')}
           </Link>
-          <Link href="/login" className="inline-flex min-h-6 items-center gap-1 font-medium text-ink-2 hover:text-ink">
-            {t(lang, 'portal.staffLink')} <span aria-hidden="true">→</span>
+          <Link href="/login" className={`group ${chipLinkClass}`}>
+            <BriefcaseMedical aria-hidden="true" className="text-primary" />
+            {t(lang, 'portal.staffLink')}
+            <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
           </Link>
-        </span>
+        </nav>
       }
     >
       <p className="eyebrow-mark text-xs font-semibold tracking-widest text-primary uppercase">{t(lang, 'portal.title')}</p>
       <h1 className="mt-2 text-[1.6rem] leading-tight font-semibold tracking-[-0.02em] text-ink">{t(lang, 'portal.formTitle')}</h1>
-      <p className="mt-2 text-[0.95rem] text-ink-muted">{t(lang, 'portal.formIntro')}</p>
+      <p className="mt-1.5 text-[0.95rem] text-ink-muted">{t(lang, 'portal.formIntro')}</p>
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-5 space-y-5">
         {params.signedout === '1' && <Alert tone="info">{t(lang, 'portal.signedOut')}</Alert>}
         {params.expired === '1' && <Alert tone="info">{t(lang, 'portal.expired')}</Alert>}
         <PortalFlow

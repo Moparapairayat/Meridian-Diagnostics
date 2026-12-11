@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ArrowRight, BriefcaseMedical, ClipboardList, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { chipLinkClass } from '@/components/ui/styles';
 import type { Lang } from '@/lib/i18n';
 
 export function PortalHeader({ lang, children }: { lang: Lang; children?: React.ReactNode }) {
@@ -22,17 +24,21 @@ export function PublicFooter({ privacy, staff, preparation }: { privacy: string;
   return (
     <footer className="mx-auto mt-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 text-sm text-ink-muted sm:px-8">
       <span>© Meridian Diagnostics (Demo)</span>
-      <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+      <nav aria-label="Footer" className="flex flex-wrap gap-2">
         {preparation && (
-          <Link href="/portal/preparation" className="inline-flex min-h-6 items-center hover:text-ink">
+          <Link href="/portal/preparation" className={chipLinkClass}>
+            <ClipboardList aria-hidden="true" className="text-primary" />
             {preparation}
           </Link>
         )}
-        <Link href="/privacy" className="inline-flex min-h-6 items-center hover:text-ink">
+        <Link href="/privacy" className={chipLinkClass}>
+          <ShieldCheck aria-hidden="true" className="text-primary" />
           {privacy}
         </Link>
-        <Link href="/login" className="inline-flex min-h-6 items-center gap-1 font-medium text-ink-2 hover:text-ink">
-          {staff} <span aria-hidden="true">→</span>
+        <Link href="/login" className={`group ${chipLinkClass}`}>
+          <BriefcaseMedical aria-hidden="true" className="text-primary" />
+          {staff}
+          <ArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
         </Link>
       </nav>
     </footer>
