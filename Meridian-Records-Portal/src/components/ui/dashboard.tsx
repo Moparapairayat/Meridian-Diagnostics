@@ -1,59 +1,18 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 
-/* Dashboard building blocks: stat tiles, panels and simple bar rows. */
+/* Dashboard building blocks: panels, KPI cards, trend chips, a month calendar and an area chart. */
 
-export type Accent = 'teal' | 'amber' | 'blue' | 'green' | 'clay' | 'rose';
+export type Tone = 'teal' | 'gold' | 'coral' | 'green' | 'blue';
 
-const ACCENT: Record<Accent, { chip: string; bar: string; text: string }> = {
-  teal: { chip: 'bg-primary-soft text-primary', bar: 'bg-primary', text: 'text-primary-ink' },
-  amber: { chip: 'bg-gold-soft text-gold-ink', bar: 'bg-brand-gold', text: 'text-gold-ink' },
-  blue: { chip: 'bg-info-bg text-info', bar: 'bg-[#3b78b0]', text: 'text-info' },
-  green: { chip: 'bg-success-bg text-success', bar: 'bg-[#2f8a5b]', text: 'text-success' },
-  clay: { chip: 'bg-[#f7ece4] text-clay', bar: 'bg-[#b8703f]', text: 'text-clay' },
-  rose: { chip: 'bg-danger-bg text-danger', bar: 'bg-danger', text: 'text-danger' },
+export const TONE: Record<Tone, { soft: string; ink: string; solid: string }> = {
+  teal: { soft: 'bg-primary-soft', ink: 'text-primary', solid: '#0d6b70' },
+  gold: { soft: 'bg-gold-soft', ink: 'text-gold-ink', solid: '#e8b038' },
+  coral: { soft: 'bg-[#fdebe4]', ink: 'text-clay', solid: '#e07a5a' },
+  green: { soft: 'bg-success-bg', ink: 'text-success', solid: '#2f8a5b' },
+  blue: { soft: 'bg-info-bg', ink: 'text-info', solid: '#3b78b0' },
 };
-
-export function StatCard({
-  icon: Icon,
-  accent = 'teal',
-  value,
-  label,
-  note,
-  href,
-}: {
-  icon: LucideIcon;
-  accent?: Accent;
-  value: ReactNode;
-  label: string;
-  note?: ReactNode;
-  href?: string;
-}) {
-  const a = ACCENT[accent];
-  const body = (
-    <>
-      <div className="flex items-center gap-4">
-        <span className={`grid size-12 shrink-0 place-items-center rounded-full ${a.chip}`}>
-          <Icon aria-hidden="true" className="size-[1.35rem]" />
-        </span>
-        <span className="min-w-0">
-          <span className="tabular block text-[1.75rem] leading-none font-semibold tracking-[-0.02em] text-ink">{value}</span>
-          <span className="mt-1.5 block truncate text-sm text-ink-muted">{label}</span>
-        </span>
-      </div>
-      {note && <p className="mt-4 border-t border-line pt-3 text-[0.82rem] text-ink-2">{note}</p>}
-    </>
-  );
-  const cls = 'block h-full rounded-xl border border-line bg-surface p-5 shadow-xs transition-[box-shadow,border-color] duration-200';
-  return href ? (
-    <Link href={href} className={`${cls} hover:border-line-strong hover:shadow-md`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
-  );
-}
 
 export function Panel({
   title,
@@ -71,9 +30,9 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-xl border border-line bg-surface shadow-xs ${className}`}>
-      <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-4">
-        <h2 id={id} className="text-[1.02rem] font-semibold text-ink">
+    <section aria-labelledby={id} className={`flex min-w-0 flex-col rounded-2xl border border-line bg-surface shadow-xs ${className}`}>
+      <div className="flex min-h-13 items-center justify-between gap-3 px-5 pt-4">
+        <h2 id={id} className="text-[0.98rem] font-semibold text-ink">
           {title}
         </h2>
         {action}
@@ -85,192 +44,9 @@ export function Panel({
 
 export function PanelLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-9 items-center rounded-md px-2 text-sm font-medium text-ink-muted transition-colors hover:bg-canvas hover:text-primary">
+    <Link href={href} className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft">
       {children}
     </Link>
-  );
-}
-
-/** Labelled horizontal bar with a value; the bar is decorative, the number is the data. */
-export function BarRow({ label, value, max, accent = 'teal', suffix }: { label: string; value: number; max: number; accent?: Accent; suffix?: string }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-  return (
-    <li className="grid grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-sm">
-      <span className="truncate text-ink-2">{label}</span>
-      <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-sunken">
-        <span className={`block h-full rounded-full ${ACCENT[accent].bar} transition-[width] duration-700`} style={{ width: `${Math.max(pct, value > 0 ? 4 : 0)}%` }} />
-      </span>
-      <span className="tabular text-right font-semibold text-ink">
-        {value}
-        {suffix}
-      </span>
-    </li>
-  );
-}
-
-/* ---------- Overview v2: gradient tiles, donut, week strip ---------- */
-
-export type Tone = 'teal' | 'gold' | 'coral' | 'deep';
-
-// Pastel tiles carry ink text (>= 8:1); the deep tile carries white text (>= 7:1).
-const TONE: Record<Tone, { card: string; icon: string; chip: string; text: string; sub: string }> = {
-  teal: {
-    card: 'bg-linear-135 from-[#62d1ca] to-[#2fb5ae]',
-    icon: 'bg-white/45 text-ink',
-    chip: 'bg-white/50 text-ink',
-    text: 'text-ink',
-    sub: 'text-ink',
-  },
-  gold: {
-    card: 'bg-linear-135 from-[#f9dc7e] to-[#efbb3c]',
-    icon: 'bg-white/45 text-ink',
-    chip: 'bg-white/50 text-ink',
-    text: 'text-ink',
-    sub: 'text-ink',
-  },
-  coral: {
-    card: 'bg-linear-135 from-[#fcc2ad] to-[#f39272]',
-    icon: 'bg-white/45 text-ink',
-    chip: 'bg-white/50 text-ink',
-    text: 'text-ink',
-    sub: 'text-ink',
-  },
-  deep: {
-    card: 'bg-linear-135 from-[#0f7479] to-[#0b4553]',
-    icon: 'bg-white/15 text-white',
-    chip: 'bg-white/15 text-white',
-    text: 'text-white',
-    sub: 'text-white',
-  },
-};
-
-/** Bright stat tile: icon + label, big number, and a small note chip. */
-export function GradientStat({
-  icon: Icon,
-  tone,
-  label,
-  value,
-  chip,
-  caption,
-  href,
-}: {
-  icon: LucideIcon;
-  tone: Tone;
-  label: string;
-  value: ReactNode;
-  chip?: ReactNode;
-  caption?: string;
-  href?: string;
-}) {
-  const t = TONE[tone];
-  const body = (
-    <>
-      <span className="flex items-center gap-3">
-        <span className={`grid size-10 shrink-0 place-items-center rounded-full ${t.icon}`}>
-          <Icon aria-hidden="true" className="size-[1.15rem]" />
-        </span>
-        <span className={`text-sm leading-snug font-semibold sm:text-[0.95rem] ${t.text}`}>{label}</span>
-      </span>
-      <span className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-4 sm:pt-5">
-        <span className={`tabular text-[1.75rem] leading-none font-bold tracking-[-0.02em] sm:text-[2.1rem] ${t.text}`}>{value}</span>
-        {(chip !== undefined || caption) && (
-          <span className="flex flex-col items-end gap-1 text-right">
-            {chip !== undefined && <span className={`tabular rounded-full px-2.5 py-1 text-xs font-semibold ${t.chip}`}>{chip}</span>}
-            {caption && <span className={`text-[0.72rem] font-medium ${t.sub}`}>{caption}</span>}
-          </span>
-        )}
-      </span>
-    </>
-  );
-  const cls = `relative flex h-full flex-col overflow-hidden rounded-2xl p-4 shadow-sm sm:p-5 ${t.card}`;
-  return href ? (
-    <Link href={href} className={`${cls} transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-md`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
-  );
-}
-
-export interface DonutSlice {
-  label: string;
-  value: number;
-  color: string;
-}
-
-/** Ring chart; the legend beside it carries every number, so the ring is decorative. */
-export function Donut({ slices, centre, centreLabel }: { slices: DonutSlice[]; centre: string; centreLabel: string }) {
-  const total = slices.reduce((s, x) => s + x.value, 0);
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  let offset = 0;
-  return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-      <div className="relative size-40 shrink-0">
-        <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full -rotate-90">
-          <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-sunken)" strokeWidth="12" />
-          {total > 0 &&
-            slices.map((s) => {
-              const len = (s.value / total) * c;
-              const dash = Math.max(len - 1.2, 0);
-              const el = (
-                <circle
-                  key={s.label}
-                  cx="50"
-                  cy="50"
-                  r={r}
-                  fill="none"
-                  stroke={s.color}
-                  strokeWidth="12"
-                  strokeDasharray={`${dash} ${c - dash}`}
-                  strokeDashoffset={-offset}
-                />
-              );
-              offset += len;
-              return el;
-            })}
-        </svg>
-        <span className="absolute inset-0 grid place-content-center text-center">
-          <span className="tabular block text-[1.9rem] leading-none font-bold text-ink">{centre}</span>
-          <span className="mt-1 block text-[0.7rem] font-medium text-ink-muted">{centreLabel}</span>
-        </span>
-      </div>
-      <ul className="min-w-40 flex-1 space-y-2 text-sm">
-        {slices.map((s) => (
-          <li key={s.label} className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
-            <span className="flex-1 text-ink-2">{s.label}</span>
-            <span className="tabular font-semibold text-ink">{s.value}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Mon–Sun of this week with order counts; today is highlighted. */
-export function WeekStrip({ days }: { days: { day: string; orders: number | null; today: boolean }[] }) {
-  return (
-    <ol className="grid grid-cols-7 gap-1.5">
-      {days.map((d) => {
-        const date = new Date(`${d.day}T12:00:00+06:00`);
-        const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short' }).format(date);
-        return (
-          <li
-            key={d.day}
-            aria-current={d.today ? 'date' : undefined}
-            className={`flex flex-col items-center rounded-xl py-2 text-center ${d.today ? 'bg-primary text-white shadow-sm' : 'bg-canvas text-ink-2 ring-1 ring-line'}`}
-          >
-            <span className="text-[0.7rem] font-medium">{weekday}</span>
-            <span className="tabular mt-0.5 text-sm font-bold">{date.getUTCDate()}</span>
-            <span className={`tabular mt-1 text-[0.68rem] ${d.today ? 'text-white' : 'text-ink-muted'}`}>
-              {d.orders === null ? '·' : d.orders}
-              <span className="sr-only"> orders</span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -281,5 +57,227 @@ export function CountPill({ n, label }: { n: number; label?: string }) {
       {n}
       {label && <span className="font-normal text-ink-muted">{label}</span>}
     </span>
+  );
+}
+
+/** "↑ 12.5%" compared with the previous period. Direction is in text, not only colour. */
+export function Trend({ current, previous, note }: { current: number; previous: number; note?: string }) {
+  let body: ReactNode;
+  if (previous === 0) {
+    body = <span className="font-semibold text-ink-muted">{current === 0 ? 'No change' : 'New'}</span>;
+  } else {
+    const pct = ((current - previous) / previous) * 100;
+    const up = pct >= 0;
+    const Icon = up ? ArrowUp : ArrowDown;
+    body = (
+      <span className={`inline-flex items-center gap-0.5 font-semibold ${up ? 'text-success' : 'text-danger'}`}>
+        <Icon aria-hidden="true" className="size-3.5" />
+        <span className="sr-only">{up ? 'Up' : 'Down'} </span>
+        {Math.abs(pct).toFixed(1)}%
+      </span>
+    );
+  }
+  return (
+    <span className="tabular inline-flex items-center gap-1.5 text-xs whitespace-nowrap">
+      {body}
+      {note && <span className="text-ink-muted">{note}</span>}
+    </span>
+  );
+}
+
+/** White KPI card: soft icon circle, label, big number, trend. */
+export function KpiCard({
+  icon: Icon,
+  tone,
+  label,
+  value,
+  current,
+  previous,
+  note,
+}: {
+  icon: LucideIcon;
+  tone: Tone;
+  label: string;
+  value: ReactNode;
+  current: number;
+  previous: number;
+  note: string;
+}) {
+  const t = TONE[tone];
+  return (
+    <div className="flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+      <span className={`grid size-12 shrink-0 place-items-center rounded-full sm:size-14 ${t.soft} ${t.ink}`}>
+        <Icon aria-hidden="true" className="size-6" />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium text-ink-2">{label}</span>
+        <span className="tabular mt-0.5 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-ink">{value}</span>
+        <span className="mt-1 block">
+          <Trend current={current} previous={previous} note={note} />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Small tile used beside the calendar: label, number and an icon. */
+export function MiniStat({ icon: Icon, tone, label, value }: { icon: LucideIcon; tone: Tone; label: string; value: number }) {
+  const t = TONE[tone];
+  return (
+    <div className={`flex items-center justify-between gap-3 rounded-xl p-3.5 ${t.soft}`}>
+      <span>
+        <span className="block text-xs font-medium text-ink-2">{label}</span>
+        <span className="tabular mt-1 block text-2xl leading-none font-bold text-ink">{value}</span>
+      </span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full text-white" style={{ background: t.solid }}>
+        <Icon aria-hidden="true" className="size-[1.05rem]" />
+      </span>
+    </div>
+  );
+}
+
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/** Month grid (Monday first) with orders per day; today is circled. */
+export function MonthCalendar({
+  month,
+  days,
+  today,
+  prevHref,
+  nextHref,
+}: {
+  month: string;
+  days: Record<string, number>;
+  today: string;
+  prevHref: string;
+  nextHref?: string;
+}) {
+  const [y, m] = month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const title = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first);
+  const cells: (number | null)[] = [...Array.from({ length: lead }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+
+  const nav = 'grid size-8 place-items-center rounded-full text-ink-2 transition-colors hover:bg-sunken hover:text-ink';
+  return (
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <Link href={prevHref} scroll={false} aria-label="Previous month" className={nav}>
+          <ChevronLeft aria-hidden="true" className="size-4" />
+        </Link>
+        <p className="text-sm font-semibold text-ink" aria-live="polite">
+          {title}
+        </p>
+        {nextHref ? (
+          <Link href={nextHref} scroll={false} aria-label="Next month" className={nav}>
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </Link>
+        ) : (
+          <span className="size-8" />
+        )}
+      </div>
+      <table className="w-full table-fixed text-center text-xs">
+        <caption className="sr-only">Orders per day in {title}</caption>
+        <thead>
+          <tr>
+            {WEEKDAYS.map((d) => (
+              <th key={d} scope="col" className="pb-1.5 font-medium text-ink-muted">
+                {d}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: cells.length / 7 }, (_, r) => (
+            <tr key={r}>
+              {cells.slice(r * 7, r * 7 + 7).map((d, c) => {
+                if (d === null) return <td key={c} />;
+                const day = `${month}-${String(d).padStart(2, '0')}`;
+                const n = days[day] ?? 0;
+                const isToday = day === today;
+                return (
+                  <td key={c} className="py-0.5">
+                    <span
+                      title={`${n} orders`}
+                      className={`tabular mx-auto grid size-8 place-items-center rounded-full font-semibold ${
+                        isToday ? 'bg-primary text-white shadow-sm' : day > today ? 'font-normal text-ink-muted' : n > 0 ? 'text-ink' : 'text-ink-muted'
+                      }`}
+                    >
+                      {d}
+                      <span className="sr-only">: {day > today ? 'upcoming' : `${n} orders`}</span>
+                    </span>
+                    <span aria-hidden="true" className="mt-0.5 flex h-1 justify-center">
+                      {n > 0 && !isToday && <span className={`size-1 rounded-full ${n >= 4 ? 'bg-brand-gold' : 'bg-primary/60'}`} />}
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Area chart with dots and a y axis. Static SVG; a hidden table carries the numbers. */
+export function AreaChart({ points, caption }: { points: { label: string; value: number | null }[]; caption: string }) {
+  const W = 300;
+  const H = 250;
+  const L = 30;
+  const R = 10;
+  const T = 12;
+  const B = 24;
+  const known = points.map((p) => p.value ?? 0);
+  const top = Math.max(4, Math.ceil(Math.max(...known) / 4) * 4);
+  const step = (W - L - R) / Math.max(1, points.length - 1);
+  const xy = points.map((p, i) => ({ x: L + i * step, y: p.value === null ? null : T + (1 - p.value / top) * (H - T - B) }));
+  const drawn = xy.filter((p): p is { x: number; y: number } => p.y !== null);
+  let line = '';
+  drawn.forEach((p, i) => {
+    if (i === 0) line = `M ${p.x} ${p.y}`;
+    else {
+      const q = drawn[i - 1];
+      const mx = (q.x + p.x) / 2;
+      line += ` C ${mx} ${q.y}, ${mx} ${p.y}, ${p.x} ${p.y}`;
+    }
+  });
+  const area = drawn.length ? `${line} L ${drawn[drawn.length - 1].x} ${H - B} L ${drawn[0].x} ${H - B} Z` : '';
+  const ticks = [0, 0.5, 1].map((f) => ({ v: Math.round(top * f), y: T + (1 - f) * (H - T - B) }));
+
+  return (
+    <figure>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0d6b70" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#0d6b70" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        {ticks.map((t) => (
+          <g key={t.v}>
+            <line x1={L} x2={W - R} y1={t.y} y2={t.y} stroke="var(--color-line)" strokeDasharray="3 4" />
+            <text x={L - 6} y={t.y + 4} textAnchor="end" className="fill-ink-muted text-[11px]">
+              {t.v}
+            </text>
+          </g>
+        ))}
+        <path d={area} fill="url(#area-fill)" />
+        <path d={line} fill="none" stroke="#0d6b70" strokeWidth="2.5" strokeLinecap="round" />
+        {drawn.map((p, i) => (
+          <circle key={i} cx={p.x} cy={p.y} r="3.5" fill="#fff" stroke="#0d6b70" strokeWidth="2" />
+        ))}
+        {points.map((p, i) => (
+          <text key={p.label} x={xy[i].x} y={H - 6} textAnchor="middle" className="fill-ink-muted text-[11px]">
+            {p.label}
+          </text>
+        ))}
+      </svg>
+      <figcaption className="sr-only">
+        {caption}: {points.map((p) => `${p.label} ${p.value ?? 'not yet'}`).join(', ')}
+      </figcaption>
+    </figure>
   );
 }

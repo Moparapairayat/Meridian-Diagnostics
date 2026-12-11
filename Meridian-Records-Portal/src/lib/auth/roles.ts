@@ -54,7 +54,7 @@ const NAV = {
   },
   dashboard: {
     href: '/staff/dashboard',
-    label: 'Dashboard',
+    label: 'KPI report',
     description: 'Turnaround, portal delivery and re-test KPIs per branch.',
   },
   audit: {

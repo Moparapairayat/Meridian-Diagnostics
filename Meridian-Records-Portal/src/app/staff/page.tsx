@@ -1,305 +1,302 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ChevronRight, FileCheck2, FlaskConical, Search, TestTubeDiagonal, UserPlus } from 'lucide-react';
-import { OrderWave } from '@/components/staff/OrderWave';
-import { BranchBadge, StatusBadge } from '@/components/staff/StatusBadge';
-import { BarRow, Donut, GradientStat, Panel, PanelLink, WeekStrip, type DonutSlice } from '@/components/ui/dashboard';
-import { Alert, LinkButton } from '@/components/ui/primitives';
-import { ROLE_LABELS, navFor, type StaffRole } from '@/lib/auth/roles';
+import {
+  ArrowRight,
+  Building2,
+  CalendarDays,
+  CircleCheck,
+  ClipboardList,
+  Download,
+  FileCheck2,
+  FlaskConical,
+  Hourglass,
+  ShoppingBag,
+  TestTubes,
+  UserPlus,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
+import { StatusBadge } from '@/components/staff/StatusBadge';
+import { AreaChart, KpiCard, MiniStat, MonthCalendar, Panel, PanelLink, TONE, Trend, type Tone } from '@/components/ui/dashboard';
+import { Alert } from '@/components/ui/primitives';
+import { ROLE_LABELS, navFor } from '@/lib/auth/roles';
 import { requireStaff } from '@/lib/auth/staff';
-import { formatDhakaDateTime } from '@/lib/format';
-import { ORDER_STATUSES, STATUS_LABELS, type OrderStatus } from '@/lib/orders';
-import { loadOverview, type OrderRow } from '@/lib/staff/overview';
+import { STATUS_LABELS, type OrderStatus } from '@/lib/orders';
+import { RANGES, loadDashboard, type RangeDays } from '@/lib/staff/overview';
 
-export const metadata: Metadata = { title: 'Overview' };
+export const metadata: Metadata = { title: 'Dashboard' };
 
-const STATUS_COLOR: Record<OrderStatus, string> = {
-  registered: '#b8703f',
-  collected: '#3b78b0',
-  in_lab: '#e8b038',
-  resulted: '#c2410c',
-  released: '#2f8a5b',
-  downloaded: '#0d6b70',
+const EVENT_TEXT: Record<OrderStatus, string> = {
+  registered: 'Registered',
+  collected: 'Sample collected',
+  in_lab: 'Sent to the lab',
+  resulted: 'Results imported',
+  released: 'Report released',
+  downloaded: 'Downloaded by patient',
 };
 
-const QUEUE: Record<StaffRole, { title: string; href?: string; empty: string }> = {
-  receptionist: { title: 'Waiting for collection at your branch', empty: 'No orders are waiting for collection.' },
-  sample_collector: { title: 'Next to collect', href: '/staff/collection', empty: 'Nothing to collect right now.' },
-  lab_technician: { title: 'Next in the lab', href: '/staff/lab', empty: 'No samples are waiting in the lab.' },
-  pathologist: { title: 'Next to review', href: '/staff/review', empty: 'No results are waiting for review.' },
-  manager: { title: 'Awaiting pathologist sign-off', empty: 'Nothing is waiting for sign-off.' },
-};
+const BRANCH_TONES: Tone[] = ['teal', 'blue', 'coral', 'gold', 'green'];
 
-const DAY_MS = 86_400_000;
+const fmtNum = new Intl.NumberFormat('en-IN');
 
-/** Monday to Sunday of the current Dhaka week, with order counts (future days: null). */
-function thisWeek(daily: { day: string; orders: number }[]) {
-  const today = daily[daily.length - 1].day;
-  const noon = new Date(`${today}T12:00:00+06:00`).getTime();
-  const mondayOffset = (new Date(noon).getUTCDay() + 6) % 7;
-  const counts = new Map(daily.map((d) => [d.day, d.orders]));
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date(noon + (i - mondayOffset) * DAY_MS));
-    return { day, orders: day > today ? null : (counts.get(day) ?? 0), today: day === today };
-  });
+function dayLabel(day: string, opts: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', ...opts }).format(new Date(`${day}T12:00:00+06:00`));
 }
 
-function monthTitle(day: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', month: 'long', year: 'numeric' }).format(new Date(`${day}T12:00:00+06:00`));
+function timeOf(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
 }
 
-function QueueItem({ row }: { row: OrderRow }) {
-  const tests = row.order_items.map((i) => i.test_code).join(', ');
-  const body = (
-    <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold-soft text-gold-ink">
-        <TestTubeDiagonal aria-hidden="true" className="size-[1.1rem]" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-ink">{row.patients?.full_name ?? row.order_no}</span>
-        <span className="block truncate text-xs text-ink-muted">
-          <span className="font-mono">{row.order_no}</span> · {tests}
-        </span>
-        <span className="block text-xs text-ink-muted">
-          {row.branches?.code} · {formatDhakaDateTime(row.created_at)}
-        </span>
-      </span>
-      {row.patients && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />}
-    </>
-  );
-  return (
-    <li>
-      {row.patients ? (
-        <Link href={`/staff/patients/${row.patients.id}`} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-canvas">
-          {body}
-        </Link>
-      ) : (
-        <div className="flex items-center gap-3 px-2 py-2.5">{body}</div>
-      )}
-    </li>
-  );
+function shiftMonth(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-export default async function StaffHomePage({ searchParams }: PageProps<'/staff'>) {
+export default async function StaffDashboardPage({ searchParams }: PageProps<'/staff'>) {
   const staff = await requireStaff();
   const params = await searchParams;
-  const o = await loadOverview(staff.branchId, staff.role);
-  const tasks = navFor(staff.role);
-  const can = (href: string) => tasks.some((t) => t.href === href);
-  const queue = QUEUE[staff.role];
+  const rangeParam = Number(params.range);
+  const range: RangeDays = (RANGES as readonly number[]).includes(rangeParam) ? (rangeParam as RangeDays) : 7;
+  const d = await loadDashboard(staff.branchId, range, typeof params.m === 'string' ? params.m : undefined);
+  const can = (href: string) => navFor(staff.role).some((t) => t.href === href);
 
-  const total = ORDER_STATUSES.reduce((s, k) => s + o.byStatus[k], 0);
-  const reported = o.byStatus.released + o.byStatus.downloaded;
-  const slices: DonutSlice[] = ORDER_STATUSES.map((s) => ({ label: STATUS_LABELS[s], value: o.byStatus[s], color: STATUS_COLOR[s] }));
-  const fortnight = o.daily.reduce((s, d) => s + d.orders, 0);
-  const branchMax = Math.max(1, ...o.branchesToday.map((b) => b.orders));
-  const week = thisWeek(o.daily);
+  const href = (q: { range?: number; m?: string }) => {
+    const sp = new URLSearchParams();
+    const r = q.range ?? range;
+    if (r !== 7) sp.set('range', String(r));
+    const m = q.m ?? (d.month !== d.today.slice(0, 7) ? d.month : undefined);
+    if (m && m !== d.today.slice(0, 7)) sp.set('m', m);
+    const s = sp.toString();
+    return s ? `/staff?${s}` : '/staff';
+  };
+  const vs = `vs last ${range} days`;
+  const pending = d.byStatus.registered + d.byStatus.collected + d.byStatus.in_lab + d.byStatus.resulted;
+  const weekTotal = d.week.reduce((s, w) => s + (w.orders ?? 0), 0);
+  const branchTotal = d.branches.reduce((s, b) => s + b.current, 0);
+
+  const totals: { icon: LucideIcon; label: string; value: number; note?: string }[] = [
+    { icon: Users, label: 'Total patients', value: d.totals.patients, note: 'All five branches' },
+    { icon: ShoppingBag, label: 'Total orders', value: d.totals.orders },
+    { icon: FileCheck2, label: 'Reports delivered', value: d.totals.delivered, note: d.totals.orders ? `${Math.round((d.totals.delivered / d.totals.orders) * 100)}% of orders` : undefined },
+    { icon: Download, label: 'Portal downloads', value: d.totals.downloads, note: d.totals.delivered ? `${Math.round((d.totals.downloads / d.totals.delivered) * 100)}% of reports` : undefined },
+    { icon: UsersRound, label: 'Active staff', value: d.totals.staff },
+    { icon: TestTubes, label: 'Tests offered', value: d.totals.tests },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {params.password === 'updated' && <Alert tone="success">Your new password has been saved.</Alert>}
 
-      <h1 className="sr-only">
-        Overview for {ROLE_LABELS[staff.role].toLowerCase()}, {staff.branchName} branch
-      </h1>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[1.6rem] leading-tight font-bold tracking-[-0.015em] text-ink">Dashboard</h1>
+          <p className="text-sm text-ink-muted">
+            {ROLE_LABELS[staff.role]} · {staff.branchName} branch · all five branches shown
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Period" className="flex rounded-full bg-sunken p-1">
+            {RANGES.map((r) => (
+              <Link
+                key={r}
+                href={href({ range: r })}
+                scroll={false}
+                aria-current={r === range ? 'true' : undefined}
+                className={`grid min-h-8 place-items-center rounded-full px-3.5 text-sm font-semibold transition-colors ${
+                  r === range ? 'bg-surface text-primary shadow-xs' : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                {r} days
+              </Link>
+            ))}
+          </nav>
+          <span className="tabular inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink-2">
+            <CalendarDays aria-hidden="true" className="size-4 text-primary" />
+            {dayLabel(d.from, { day: 'numeric', month: 'short' })} – {dayLabel(d.today, { day: 'numeric', month: 'short', year: 'numeric' })}
+          </span>
+        </div>
+      </header>
 
-      {/* Stat tiles */}
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Today at a glance">
+      {/* KPI cards */}
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={`Last ${range} days`}>
         <li>
-          <GradientStat
-            icon={UserPlus}
-            tone="teal"
-            label="Registered today"
-            value={o.patientsToday}
-            chip={o.patientsTodayBranch}
-            caption="At your branch"
-            href={can('/staff/register') ? '/staff/register' : undefined}
-          />
+          <KpiCard icon={UserPlus} tone="teal" label="New patients" value={fmtNum.format(d.kpi.patients.current)} {...d.kpi.patients} note={vs} />
         </li>
         <li>
-          <GradientStat
-            icon={TestTubeDiagonal}
-            tone="gold"
-            label="Waiting for collection"
-            value={o.byStatus.registered}
-            chip={o.byStatus.collected}
-            caption="Ready for the lab"
-            href={can('/staff/collection') ? '/staff/collection' : undefined}
-          />
+          <KpiCard icon={ClipboardList} tone="gold" label="Orders" value={fmtNum.format(d.kpi.orders.current)} {...d.kpi.orders} note={vs} />
         </li>
         <li>
-          <GradientStat
-            icon={FlaskConical}
-            tone="coral"
-            label="Samples in the lab"
-            value={o.byStatus.in_lab}
-            chip={o.byStatus.resulted}
-            caption="Awaiting review"
-            href={can('/staff/lab') ? '/staff/lab' : can('/staff/review') ? '/staff/review' : undefined}
-          />
+          <KpiCard icon={FileCheck2} tone="green" label="Reports released" value={fmtNum.format(d.kpi.released.current)} {...d.kpi.released} note={vs} />
         </li>
         <li>
-          <GradientStat
-            icon={FileCheck2}
-            tone="deep"
-            label="Reports released today"
-            value={o.releasedToday}
-            chip={o.downloadedToday}
-            caption="Downloaded today"
-          />
+          <KpiCard icon={Download} tone="coral" label="Portal downloads" value={fmtNum.format(d.kpi.downloaded.current)} {...d.kpi.downloaded} note={vs} />
         </li>
       </ul>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-5">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-            <Panel
-              id="activity-h"
-              title="Order activity"
-              action={
-                <span className="tabular rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-2">
-                  Last 14 days · {fortnight}
-                </span>
-              }
-            >
-              <OrderWave data={o.daily} />
-              <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                {[
-                  { label: 'Today', value: o.daily[o.daily.length - 1].orders },
-                  { label: 'Daily average', value: (fortnight / o.daily.length).toFixed(1) },
-                  { label: 'Busiest day', value: Math.max(...o.daily.map((d) => d.orders)) },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-xl bg-canvas px-2 py-2.5 ring-1 ring-line">
-                    <dt className="text-xs text-ink-muted">{s.label}</dt>
-                    <dd className="tabular mt-0.5 text-lg font-bold text-ink">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Panel>
-
-            <Panel id="pipeline-h" title="Order pipeline" action={<span className="tabular text-xs text-ink-muted">{total} orders</span>}>
-              <Donut slices={slices} centre={total ? `${Math.round((reported / total) * 100)}%` : '–'} centreLabel="reported" />
-            </Panel>
-          </div>
-
-          <Panel
-            id="latest-h"
-            title="Latest orders"
-            action={can('/staff/search') ? <PanelLink href="/staff/search">See all</PanelLink> : undefined}
-            bodyClass="pb-2"
-          >
-            {can('/staff/search') && (
-              <div className="flex flex-wrap gap-3 px-5 pb-4">
-                <Link
-                  href="/staff/search"
-                  className="hidden min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-canvas px-4 text-sm text-ink-muted transition-colors hover:border-line-strong sm:flex"
-                >
-                  <Search aria-hidden="true" className="size-4" />
-                  Search patients by ID, phone or name
-                </Link>
-                <LinkButton href="/staff/search" size="md">
-                  <Search aria-hidden="true" />
+      {/* Calendar · activity chart · top tests */}
+      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
+        <Panel id="orders-overview-h" title="Orders overview" className="lg:col-span-2 xl:col-span-1">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_9.5rem]">
+            <MonthCalendar
+              month={d.month}
+              days={d.monthDays}
+              today={d.today}
+              prevHref={href({ m: shiftMonth(d.month, -1) })}
+              nextHref={d.month < d.today.slice(0, 7) ? href({ m: shiftMonth(d.month, 1) }) : undefined}
+            />
+            <div className="grid content-start gap-3 xl:grid-cols-3 2xl:grid-cols-1">
+              <MiniStat icon={ClipboardList} tone="teal" label="Today's orders" value={d.ordersToday} />
+              <MiniStat icon={CircleCheck} tone="green" label="Released today" value={d.releasedToday} />
+              <MiniStat icon={Hourglass} tone="gold" label="In progress" value={pending} />
+              {can('/staff/search') && (
+                <Link href="/staff/search" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline hover:underline-offset-4 xl:col-span-3 2xl:col-span-1">
                   Find a patient
-                </LinkButton>
-              </div>
-            )}
-            {/* Table on wider screens */}
-            <div className="hidden overflow-x-auto px-5 md:block">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">The six most recent orders across all branches</caption>
-                <thead>
-                  <tr className="bg-sunken text-xs text-ink-2">
-                    <th scope="col" className="rounded-l-lg px-4 py-3 font-semibold">Patient and order</th>
-                    <th scope="col" className="px-3 py-3 font-semibold">Branch</th>
-                    <th scope="col" className="px-3 py-3 font-semibold">Tests</th>
-                    <th scope="col" className="px-3 py-3 font-semibold">Status</th>
-                    <th scope="col" className="rounded-r-lg px-4 py-3 text-right font-semibold">Registered</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {o.latest.map((row) => {
-                    const [date, time] = formatDhakaDateTime(row.created_at).split(', ');
-                    return (
-                      <tr key={row.id} className="border-b border-line/70 transition-colors last:border-0 hover:bg-primary-soft/50">
-                        <td className="px-4 py-3">
-                          {row.patients && (
-                            <Link
-                              href={`/staff/patients/${row.patients.id}`}
-                              className="block font-medium whitespace-nowrap text-ink hover:text-primary hover:underline hover:underline-offset-4"
-                            >
-                              {row.patients.full_name}
-                            </Link>
-                          )}
-                          <span className="tabular block font-mono text-xs whitespace-nowrap text-ink-muted">{row.order_no}</span>
-                        </td>
-                        <td className="px-3 py-3">{row.branches && <BranchBadge name={row.branches.name} code={row.branches.code} />}</td>
-                        <td className="px-3 py-3 font-mono text-xs text-ink-2">{row.order_items.map((i) => i.test_code).join(', ')}</td>
-                        <td className="px-3 py-3">
-                          <StatusBadge status={row.status} />
-                        </td>
-                        <td className="tabular px-4 py-3 text-right whitespace-nowrap">
-                          <span className="block font-medium text-ink">{time}</span>
-                          <span className="block text-xs text-ink-muted">{date}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
+              )}
             </div>
-            {/* Stacked list on phones */}
-            <ul className="divide-y divide-line md:hidden">
-              {o.latest.map((row) => (
-                <li key={row.id} className="px-5 py-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="min-w-0">
-                      {row.patients && (
-                        <Link href={`/staff/patients/${row.patients.id}`} className="block truncate font-medium text-ink">
-                          {row.patients.full_name}
-                        </Link>
-                      )}
-                      <span className="tabular block font-mono text-xs text-ink-muted">{row.order_no}</span>
+          </div>
+        </Panel>
+
+        <Panel id="activity-h" title="Order activity" action={<span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-ink-2">This week</span>}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="tabular text-[1.6rem] leading-none font-bold text-ink">
+              {weekTotal}
+              <span className="ml-1.5 text-sm font-medium text-ink-muted">orders</span>
+            </p>
+            <Trend current={weekTotal} previous={d.weekPrevTotal} note="vs same days last week" />
+          </div>
+          <div className="mt-3">
+            <AreaChart caption="Orders per day this week" points={d.week.map((w) => ({ label: dayLabel(w.day, { weekday: 'short' }), value: w.orders }))} />
+          </div>
+        </Panel>
+
+        <Panel id="tests-h" title="Top tests" action={<span className="text-xs text-ink-muted">Last {range} days</span>}>
+          {d.topTests.length ? (
+            <ol className="space-y-2.5">
+              {d.topTests.map((t, i) => {
+                const tone = TONE[(['teal', 'gold', 'coral', 'blue'] as Tone[])[i]];
+                return (
+                  <li key={t.code} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                    <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tone.soft} ${tone.ink}`}>
+                      <FlaskConical aria-hidden="true" className="size-[1.1rem]" />
                     </span>
-                    <StatusBadge status={row.status} />
-                  </div>
-                  <p className="mt-1.5 text-xs text-ink-muted">
-                    {row.branches?.name} · {row.order_items.map((i) => i.test_code).join(', ')} · {formatDhakaDateTime(row.created_at)}
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 block text-sm leading-snug font-semibold text-ink">{t.name}</span>
+                      <span className="block font-mono text-xs text-ink-muted">{t.code}</span>
+                    </span>
+                    <span className="tabular text-right">
+                      <span className="block text-base font-bold text-ink">{t.count}</span>
+                      <span className="block text-[0.7rem] text-ink-muted">ordered</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">No tests ordered in this period.</p>
+          )}
+        </Panel>
+      </div>
+
+      {/* Branch summary · today's activity */}
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <Panel id="branches-h" title="Branch summary" action={<span className="text-xs text-ink-muted">Orders, last {range} days</span>}>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {d.branches.map((b, i) => {
+              const tone = TONE[BRANCH_TONES[i % BRANCH_TONES.length]];
+              return (
+                <li key={b.code} className={`rounded-2xl border p-4 ${b.mine ? 'border-primary/50 bg-primary-soft/40' : 'border-line'}`}>
+                  <span className={`grid size-10 place-items-center rounded-full ${tone.soft} ${tone.ink}`}>
+                    <Building2 aria-hidden="true" className="size-[1.1rem]" />
+                  </span>
+                  <p className="mt-3 text-sm font-semibold text-ink">
+                    {b.name}
+                    {b.mine && <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 align-middle text-[0.65rem] font-bold text-white">You</span>}
+                  </p>
+                  <p className="tabular mt-1 text-2xl font-bold text-ink">{b.current}</p>
+                  <p className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-ink-muted">
+                    Orders
+                    <Trend current={b.current} previous={b.previous} />
                   </p>
                 </li>
-              ))}
-            </ul>
-          </Panel>
-        </div>
-
-        {/* Right column */}
-        <div className="min-w-0 space-y-5">
-          <Panel id="week-h" title={monthTitle(week.find((d) => d.today)?.day ?? o.daily[o.daily.length - 1].day)} action={<span className="text-xs text-ink-muted">Orders per day</span>}>
-            <WeekStrip days={week} />
-            <div className="mt-6 flex items-center justify-between gap-3">
-              <h3 className="text-[0.95rem] font-semibold text-ink">{queue.title}</h3>
-              {queue.href && can(queue.href) && <PanelLink href={queue.href}>See all</PanelLink>}
-            </div>
-            {o.queue.length > 0 ? (
-              <ul className="-mx-2 mt-1 divide-y divide-line/70">
-                {o.queue.map((row) => (
-                  <QueueItem key={row.id} row={row} />
+              );
+            })}
+          </ul>
+          {branchTotal > 0 && (
+            <div className="mt-5">
+              <p className="text-sm font-semibold text-ink">Share of orders</p>
+              <div aria-hidden="true" className="mt-2 flex h-3 overflow-hidden rounded-full bg-sunken">
+                {d.branches.map((b, i) => (
+                  <span
+                    key={b.code}
+                    className="h-full border-r-2 border-surface last:border-r-0"
+                    style={{ width: `${(b.current / branchTotal) * 100}%`, background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid }}
+                  />
+                ))}
+              </div>
+              <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+                {d.branches.map((b, i) => (
+                  <li key={b.code} className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid }} />
+                    {b.name} <span className="tabular font-semibold text-ink">{Math.round((b.current / branchTotal) * 100)}%</span>
+                  </li>
                 ))}
               </ul>
-            ) : (
-              <p className="mt-2 rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">{queue.empty}</p>
-            )}
-          </Panel>
+            </div>
+          )}
+        </Panel>
 
-          <Panel id="branches-h" title="Orders today by branch" action={<span className="tabular text-xs text-ink-muted">{o.ordersToday} in total</span>}>
-            <ul className="space-y-3.5">
-              {o.branchesToday.map((b) => (
-                <BarRow key={b.code} label={b.name} value={b.orders} max={branchMax} accent={b.code === staff.branchCode ? 'teal' : 'amber'} />
+        <Panel id="today-h" title="Today's activity" action={can('/staff/search') ? <PanelLink href="/staff/search">Find</PanelLink> : undefined}>
+          {d.activity.length ? (
+            <ol className="relative space-y-1 before:absolute before:top-2 before:bottom-2 before:left-[3.6rem] before:w-px before:bg-line">
+              {d.activity.map((e) => (
+                <li key={`${e.orderId}-${e.kind}`} className="relative grid grid-cols-[3rem_1fr] items-start gap-4 py-1.5">
+                  <span className="tabular pt-0.5 text-xs font-semibold text-ink-2">{timeOf(e.at)}</span>
+                  <span className="flex min-w-0 items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      {e.patientId ? (
+                        <Link href={`/staff/patients/${e.patientId}`} className="block truncate text-sm font-semibold text-ink hover:text-primary hover:underline hover:underline-offset-4">
+                          {e.patientName}
+                        </Link>
+                      ) : (
+                        <span className="block truncate text-sm font-semibold text-ink">{e.orderNo}</span>
+                      )}
+                      <span className="block truncate text-xs text-ink-muted">
+                        {EVENT_TEXT[e.kind]} · {e.branchCode}
+                      </span>
+                    </span>
+                    <span className="shrink-0">
+                      <StatusBadge status={e.kind} />
+                    </span>
+                  </span>
+                </li>
               ))}
-            </ul>
-            <p className="mt-4 text-xs text-ink-muted">Your branch is shown in teal.</p>
-          </Panel>
-        </div>
+            </ol>
+          ) : (
+            <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">Nothing has happened yet today.</p>
+          )}
+          <p className="mt-3 text-xs text-ink-muted">{STATUS_LABELS.registered} to {STATUS_LABELS.downloaded.toLowerCase()}, newest first.</p>
+        </Panel>
       </div>
+
+      {/* Totals strip */}
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl bg-primary-soft/70 p-5 ring-1 ring-[#cfe3e1] sm:grid-cols-3 xl:grid-cols-6" aria-label="All-time totals">
+        {totals.map((t) => (
+          <li key={t.label} className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface text-primary shadow-xs">
+              <t.icon aria-hidden="true" className="size-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-medium text-primary-ink">{t.label}</span>
+              <span className="tabular block text-lg leading-tight font-bold text-ink">{fmtNum.format(t.value)}</span>
+              {t.note && <span className="block truncate text-[0.7rem] text-ink-2">{t.note}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

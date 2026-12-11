@@ -10,9 +10,11 @@ import {
   ChartColumn,
   FlaskConical,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Menu,
   ScrollText,
+  ShieldCheck,
   Search,
   Stethoscope,
   TestTubeDiagonal,
@@ -55,7 +57,7 @@ function initialsOf(name: string): string {
 function splitNav(items: readonly NavItem[]) {
   const reference = new Set(['/staff/search', '/staff/knowledge']);
   return {
-    work: [{ href: '/staff', label: 'Overview', description: '' }, ...items.filter((i) => !reference.has(i.href))],
+    work: [{ href: '/staff', label: 'Dashboard', description: '' }, ...items.filter((i) => !reference.has(i.href))],
     reference: items.filter((i) => reference.has(i.href)),
   };
 }
@@ -134,7 +136,25 @@ function SidebarBody({
           </NavSection>
         )}
       </nav>
-      <div className="border-t border-line pt-4">
+      <div className="space-y-3 pb-3">
+        <Link
+          href="/staff/knowledge"
+          onClick={onNavigate}
+          className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition-colors hover:border-brand-gold hover:bg-gold-soft/60"
+        >
+          <LifeBuoy aria-hidden="true" className="size-5 shrink-0 text-primary" />
+          <span className="min-w-0 leading-tight">
+            <span className="block text-sm font-semibold text-ink">Need help?</span>
+            <span className="block text-xs text-ink-muted">Procedures in the Knowledge Hub</span>
+          </span>
+        </Link>
+        <div className="relative overflow-hidden rounded-xl bg-linear-160 from-primary-soft to-[#d3ebe8] px-4 py-3.5">
+          <ShieldCheck aria-hidden="true" className="absolute -top-2 -right-3 size-20 text-primary/15" />
+          <p className="relative text-sm font-semibold text-ink">Secure by design</p>
+          <p className="relative mt-0.5 text-xs text-ink-2">Every record you open is written to the audit log.</p>
+        </div>
+      </div>
+      <div className="border-t border-line pt-3">
         <p className="px-3.5 text-xs text-ink-muted">
           {user.branchName} branch · signs out after 15 minutes idle
         </p>
