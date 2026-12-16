@@ -504,3 +504,18 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - Still aggregates, names, codes, statuses and times only: no result values, no revenue (payments are out of scope), no staff photos.
 - Trend directions are given in text (screen-reader "Up/Down") as well as colour; the chart and calendar have text alternatives.
 - Icons (same day): the dashboard and staff sidebar now use Phosphor duotone icons (`@phosphor-icons/react`, imported from `/dist/ssr` in Server Components) on glossy brand-gradient tiles (`IconTile` in `src/components/ui/dashboard.tsx`), instead of plain line icons. Icons are decorative (`aria-hidden`); every number and label is still in text.
+
+## PDF report redesign (classic lab report layout)
+- `src/lib/pdf/report.ts` now draws a conventional printed lab report:
+  - letterhead with the Meridian logo, branch and department, and a double rule
+  - a ruled patient box (`label : value`) with name, ID, age/sex, branch, report version, order no. and all four times (Asia/Dhaka)
+  - one plain ruled table per test, with the specimen and sample ID beside the test name
+  - abnormal values printed in bold with an `H`/`L` flag, plus a notes line explaining the flags
+  - an amendment notice near the top on amended versions
+  - "End of report", a QR code with the verification code on the left, and a signature line (Electronically signed, pathologist, time) on the right
+  - continuation pages repeat a small header and the test name; every page has a footer with page numbers
+- The diagonal "DEMO - SYNTHETIC DATA" watermark is kept, and the report is still English only.
+- The logo is embedded from `src/lib/pdf/logo-data.ts` (base64 copies of `public/images/logo*.png`), so no files are read at runtime on Vercel. Regenerate that file if the logo changes.
+- `src/lib/pdf/data.ts` also loads `test_catalog.specimen` and `order_items.sample_barcode`.
+- **Manual test:** release an order as the pathologist, or open a report whose PDF has not been generated yet. Check the layout at A4, then scan the QR code.
+- **Known issue:** PDFs that are already stored keep the old design. Only newly released or amended reports (and seeded reports with `pdf_path = null`) use the new layout.

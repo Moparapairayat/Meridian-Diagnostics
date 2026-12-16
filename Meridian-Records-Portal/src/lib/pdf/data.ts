@@ -26,7 +26,7 @@ export async function loadReportInput(
     .from('orders')
     .select(
       'order_no, created_at, collected_at, resulted_at, branches(name), patients(patient_code, full_name, age_years, sex), ' +
-        'order_items(test_code, test_catalog(name), results(analyte, value, unit, ref_low, ref_high, flag))',
+        'order_items(test_code, sample_barcode, test_catalog(name, specimen), results(analyte, value, unit, ref_low, ref_high, flag))',
     )
     .eq('id', orderId)
     .maybeSingle()
@@ -55,6 +55,8 @@ export async function loadReportInput(
       .map((item) => ({
         code: item.test_code,
         name: item.test_catalog?.name ?? item.test_code,
+        specimen: item.test_catalog?.specimen,
+        sampleBarcode: item.sample_barcode,
         results: item.results.map((r) => ({
           analyte: r.analyte,
           value: Number(r.value),
@@ -76,7 +78,8 @@ interface OrderForReport {
   patients: { patient_code: string; full_name: string; age_years: number; sex: string } | null;
   order_items: {
     test_code: string;
-    test_catalog: { name: string } | null;
+    sample_barcode: string;
+    test_catalog: { name: string; specimen: string } | null;
     results: { analyte: string; value: number; unit: string; ref_low: number; ref_high: number; flag: string }[];
   }[];
 }
