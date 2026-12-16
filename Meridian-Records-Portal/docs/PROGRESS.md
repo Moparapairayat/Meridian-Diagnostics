@@ -542,3 +542,16 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
   - As manager, `/staff/audit` should show `portal_view_profile`.
   - Toggle বাংলা.
 - **Known issue (older):** the global "Demo – synthetic data only" banner (SPEC 7.6) is not rendered in `src/app/layout.tsx`. The `demo.banner` text exists but no component uses it.
+
+### Portal layout simplified (follow-up)
+- Feedback was that the card-heavy layout looked templated, so it was simplified:
+  - **Shell:**
+    - a plain sidebar with the active item marked by a left bar
+    - a white top bar with a breadcrumb ("Patient portal / My reports") and the patient's initials, first name and ID on the right
+    - content is centred (`max-w-5xl`)
+    - phones get underline tabs
+  - **My reports:**
+    - the welcome hero, stat boxes and help cards were removed
+    - there is now a page title, a short notice when some reports are not downloaded yet, and one table (Report / Released / Status / Download) that stacks into rows on phones
+    - the help ("Is your report genuine?", privacy, preparation link) is plain text under a divider
+  - **My details:** flat sections with a tinted heading row, and the notes as a plain list underneath.

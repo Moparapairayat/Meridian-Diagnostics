@@ -53,42 +53,35 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   const firstName = patient.full_name.split(' ')[0];
+  const current = NAV.find((n) => n.key === active)!;
 
   return (
     <div className="flex min-h-dvh flex-1">
       {/* Sidebar (lg+) */}
-      <div className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
-        <aside className="sticky top-0 flex h-dvh flex-col px-4 pb-5">
-          <div className="-mx-4 flex h-18 items-center border-b border-line px-5">
+      <div className="hidden w-60 shrink-0 border-r border-line bg-surface lg:block">
+        <aside className="sticky top-0 flex h-dvh flex-col px-3 pb-4">
+          <div className="-mx-3 flex h-16 items-center border-b border-line px-5">
             <Link href="/portal/reports" className="rounded-lg" aria-label="Meridian Diagnostics, patient portal">
-              <Logo className="h-11 w-auto" />
+              <Logo className="h-10 w-auto" />
             </Link>
           </div>
 
-          <div className="mt-5 flex items-center gap-3 rounded-[14px] bg-sunken/70 p-3">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-fg">
-              {avatarLetters(patient.full_name)}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold text-ink">{firstName}</span>
-              <span className="tabular block font-mono text-xs text-ink-muted">{patient.patient_code}</span>
-            </span>
-          </div>
-
-          <nav aria-label={t(lang, 'portal.navLabel')} className="mt-5 flex-1">
-            <ul className="space-y-1">
+          <nav aria-label={t(lang, 'portal.navLabel')} className="mt-4 flex-1">
+            <ul className="space-y-0.5">
               {NAV.map(({ key, href, label, icon: Icon }) => {
-                const current = key === active;
+                const isCurrent = key === active;
                 return (
                   <li key={key}>
                     <Link
                       href={href}
-                      aria-current={current ? 'page' : undefined}
-                      className={`flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors ${
-                        current ? 'bg-primary-soft text-primary-ink' : 'text-ink-2 hover:bg-sunken hover:text-ink'
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={`flex min-h-10 items-center gap-3 rounded-lg border-l-[3px] px-3 text-sm transition-colors ${
+                        isCurrent
+                          ? 'border-primary bg-primary-soft/60 font-semibold text-ink'
+                          : 'border-transparent font-medium text-ink-2 hover:bg-sunken hover:text-ink'
                       }`}
                     >
-                      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                      <Icon aria-hidden="true" className={`size-[18px] shrink-0 ${isCurrent ? 'text-primary' : ''}`} />
                       {t(lang, label)}
                     </Link>
                   </li>
@@ -97,14 +90,11 @@ export function PortalShell({
             </ul>
           </nav>
 
-          <div className="rounded-[14px] border border-line p-3 text-xs text-ink-2">
-            <p className="flex items-center gap-1.5 font-semibold text-success">
-              <LockKeyhole aria-hidden="true" className="size-3.5" />
-              {t(lang, 'portal.secureSession')}
+          <div className="border-t border-line pt-3">
+            <p className="flex items-start gap-2 px-3 pb-2 text-xs text-ink-muted">
+              <LockKeyhole aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+              {t(lang, 'portal.sessionShort')}
             </p>
-            <p className="mt-1">{t(lang, 'portal.sessionShort')}</p>
-          </div>
-          <div className="mt-2">
             <LogoutButton lang={lang} />
           </div>
         </aside>
@@ -112,34 +102,48 @@ export function PortalShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-10 border-b border-line bg-canvas/95 backdrop-blur">
-          <div className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8 lg:h-18">
+        <header className="sticky top-0 z-10 border-b border-line bg-surface">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <Link href="/portal/reports" className="rounded-lg lg:hidden" aria-label="Meridian Diagnostics, patient portal">
               <Logo className="h-9 w-auto" />
             </Link>
-            <p className="hidden text-sm text-ink-muted lg:block">{t(lang, 'portal.title')}</p>
-            <div className="flex items-center gap-2">
+            <p className="hidden text-sm lg:block">
+              <span className="text-ink-muted">{t(lang, 'portal.title')}</span>
+              <span aria-hidden="true" className="mx-2 text-line-strong">
+                /
+              </span>
+              <span className="font-medium text-ink">{t(lang, current.label)}</span>
+            </p>
+            <div className="flex items-center gap-3">
               <LanguageToggle lang={lang} />
+              <div className="hidden items-center gap-2.5 border-l border-line pl-3 sm:flex">
+                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-fg">
+                  {avatarLetters(patient.full_name)}
+                </span>
+                <span className="leading-tight">
+                  <span className="block max-w-40 truncate text-sm font-semibold text-ink">{firstName}</span>
+                  <span className="tabular block font-mono text-xs text-ink-muted">{patient.patient_code}</span>
+                </span>
+              </div>
               <div className="lg:hidden">
                 <LogoutButton lang={lang} compact />
               </div>
             </div>
           </div>
           {/* Tabs (below lg) */}
-          <nav aria-label={t(lang, 'portal.navLabel')} className="lg:hidden">
-            <ul className="flex gap-1 overflow-x-auto px-3 pb-2 sm:px-6">
-              {NAV.filter((n) => n.key !== 'privacy').map(({ key, href, label, icon: Icon }) => {
-                const current = key === active;
+          <nav aria-label={t(lang, 'portal.navLabel')} className="border-t border-line lg:hidden">
+            <ul className="flex overflow-x-auto px-2 sm:px-4">
+              {NAV.filter((n) => n.key !== 'privacy').map(({ key, href, label }) => {
+                const isCurrent = key === active;
                 return (
                   <li key={key} className="shrink-0">
                     <Link
                       href={href}
-                      aria-current={current ? 'page' : undefined}
-                      className={`flex min-h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap ${
-                        current ? 'bg-primary text-primary-fg' : 'text-ink-2 hover:bg-sunken'
+                      aria-current={isCurrent ? 'page' : undefined}
+                      className={`flex min-h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap ${
+                        isCurrent ? 'border-primary font-semibold text-ink' : 'border-transparent font-medium text-ink-muted hover:text-ink'
                       }`}
                     >
-                      <Icon aria-hidden="true" className="size-4" />
                       {t(lang, label)}
                     </Link>
                   </li>
@@ -149,11 +153,11 @@ export function PortalShell({
           </nav>
         </header>
 
-        <main id="main" tabIndex={-1} className="w-full max-w-6xl flex-1 px-5 pt-6 pb-16 sm:px-8 lg:pt-8">
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-16 sm:px-6 lg:px-8 lg:pt-10">
           {children}
         </main>
 
-        <footer className="border-t border-line px-5 py-5 text-sm text-ink-muted sm:px-8">© Meridian Diagnostics (Demo)</footer>
+        <footer className="mx-auto w-full max-w-5xl px-4 py-6 text-xs text-ink-muted sm:px-6 lg:px-8">© Meridian Diagnostics (Demo)</footer>
       </div>
     </div>
   );

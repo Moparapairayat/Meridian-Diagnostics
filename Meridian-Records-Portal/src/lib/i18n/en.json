@@ -156,5 +156,10 @@
   "portal.consentGiven": "Given",
   "portal.maskedNote": "Your phone number and email are partly hidden in case someone else can see your screen.",
   "portal.changeDetails": "To correct any detail, ask at any branch reception. Staff update your record once and every branch sees the change.",
-  "portal.viewRecorded": "Each time you open this page it is recorded in the audit log."
+  "portal.viewRecorded": "Each time you open this page it is recorded in the audit log.",
+  "portal.reportsLede": "Signed lab reports on your record. Download the PDF to keep it or to show your doctor.",
+  "portal.colReport": "Report",
+  "portal.colStatus": "Status",
+  "portal.newNotice": "You have reports that you have not downloaded yet. They are marked New.",
+  "portal.helpTitle": "Good to know"
 }

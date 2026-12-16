@@ -59,48 +59,42 @@ export default async function PortalProfilePage() {
 
   return (
     <PortalShell lang={lang} active="profile" patient={patient}>
-      <header className="animate-fade-up">
-        <h1 className="font-display text-[2rem] leading-tight font-semibold tracking-[-0.02em] text-ink sm:text-[2.4rem]">{t(lang, 'portal.profileTitle')}</h1>
+      <header>
+        <h1 className="font-display text-[1.9rem] leading-tight font-semibold tracking-[-0.01em] text-ink sm:text-[2.1rem]">{t(lang, 'portal.profileTitle')}</h1>
         <p className="mt-1.5 max-w-2xl text-ink-2">{t(lang, 'portal.profileLede')}</p>
       </header>
 
-      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="space-y-5">
-          {sections.map((section) => (
-            <ProfileSection key={section.title} lang={lang} {...section} />
-          ))}
-        </div>
-
-        <aside className="space-y-4">
-          <section className="rounded-[18px] border border-line bg-surface p-5 shadow-sm">
-            <h2 className="flex items-center gap-2 font-semibold text-ink">
-              <Info aria-hidden="true" className="size-5 text-primary" />
-              {t(lang, 'portal.privacyTitle')}
-            </h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-ink-2">
-              <li>{t(lang, 'portal.changeDetails')}</li>
-              <li>{t(lang, 'portal.maskedNote')}</li>
-              <li className="text-ink-muted">{t(lang, 'portal.viewRecorded')}</li>
-            </ul>
-          </section>
-        </aside>
+      <div className="mt-8 space-y-6">
+        {sections.map((section) => (
+          <ProfileSection key={section.title} lang={lang} {...section} />
+        ))}
       </div>
+
+      <section aria-labelledby="profile-notes" className="mt-10 border-t border-line pt-6 text-sm text-ink-2">
+        <h2 id="profile-notes" className="flex items-center gap-2 font-semibold text-ink">
+          <Info aria-hidden="true" className="size-4 text-primary" />
+          {t(lang, 'portal.privacyTitle')}
+        </h2>
+        <ul className="mt-3 max-w-3xl list-disc space-y-1.5 pl-5">
+          <li>{t(lang, 'portal.changeDetails')}</li>
+          <li>{t(lang, 'portal.maskedNote')}</li>
+          <li>{t(lang, 'portal.viewRecorded')}</li>
+        </ul>
+      </section>
     </PortalShell>
   );
 }
 
 function ProfileSection({ lang, title, icon: Icon, rows }: { lang: Lang; title: MessageKey; icon: typeof UserRound; rows: [MessageKey, string, boolean?][] }) {
   return (
-    <section aria-labelledby={title} className="animate-fade-up rounded-[18px] border border-line bg-surface shadow-sm">
-      <h2 id={title} className="flex items-center gap-2.5 border-b border-line px-5 py-4 font-semibold text-ink">
-        <span className="grid size-8 place-items-center rounded-[9px] bg-primary-soft text-primary">
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
+    <section aria-labelledby={title} className="overflow-hidden rounded-xl border border-line bg-surface">
+      <h2 id={title} className="flex items-center gap-2 border-b border-line bg-sunken/60 px-5 py-3 text-sm font-semibold text-ink">
+        <Icon aria-hidden="true" className="size-4 text-primary" />
         {t(lang, title)}
       </h2>
       <dl className="divide-y divide-line">
         {rows.map(([label, value, mono]) => (
-          <div key={label} className="grid gap-1 px-5 py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4">
+          <div key={label} className="grid gap-1 px-5 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
             <dt className="text-sm text-ink-muted">{t(lang, label)}</dt>
             <dd className={`min-w-0 font-medium break-words text-ink ${mono ? 'tabular font-mono text-[0.95rem]' : ''}`}>{value}</dd>
           </div>
