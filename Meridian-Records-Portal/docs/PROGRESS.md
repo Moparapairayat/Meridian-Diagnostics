@@ -555,3 +555,29 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
     - there is now a page title, a short notice when some reports are not downloaded yet, and one table (Report / Released / Status / Download) that stacks into rows on phones
     - the help ("Is your report genuine?", privacy, preparation link) is plain text under a divider
   - **My details:** flat sections with a tinted heading row, and the notes as a plain list underneath.
+
+## Patient portal "report wallet" and the new verify page
+**Portal (`/portal/reports`, `/portal/profile`)**
+- **No sidebar any more.** There is one quiet top bar: logo, tabs (My reports / My details / Test preparation), session timer, language toggle, initials and name, and Log out. On phones the tabs and timer sit on a second row. Patients visit rarely and mostly on phones, so the page is a single column.
+- **State-aware heading.** It reads "Your report is ready" when the newest report has not been downloaded, otherwise "Your latest report", above today's date.
+- **Featured latest report:**
+  - `ReportPaper` is a paper-like preview (logo, test names, signature line, QR) that turns over to show the verification side. Amended reports show a second sheet behind, and the flip is off with reduced motion.
+  - The details show tests, signed by, signed on, order, branch and the verification code.
+  - Actions: Download PDF, **Show to your doctor**, and Check online (`/verify/<code>` in a new tab).
+  - **Show to your doctor** (`DoctorMode`) is a full-screen dialog with a large QR and the code, so a doctor can check the report from the patient's phone. No results are shown.
+- **`DownloadButton`** opens the existing download route in a new tab and tells the patient "Opening your PDF…" and then "Opened in a new tab". On phones it is also pinned to the bottom of the screen.
+- **Earlier reports** are a plain list grouped by year.
+- **`SessionTimer`** is a ring that shows the minutes left in the 15-minute session (from the JWT `exp`). It warns at 2 minutes and goes back to `/portal?expired=1` at zero; the server still enforces the expiry.
+- **Bangla dates and digits:** in Bangla mode, dates and numbers use Bangla months and digits (`formatDateLang`, `formatDateTimeLang`, `formatNumberLang` in `src/lib/format.ts`).
+- `patientReports` also returns `verify_code` and the signer's name; `requirePatient` also returns `sessionExpiresAt`.
+- `loading.tsx` shows a skeleton in the shape of the page.
+
+**Verify (`/verify/[code]`, new `/verify`)**
+- A large seal and verdict (Valid / Superseded / Not valid), the code shown in two groups (`ABCDE-23456`), and the time of the check.
+- Report details: test chips, signer, branch, date, version and initials, as before. Still no results or patient details.
+- "What this check confirms" and "What it never shows" appear for valid and superseded reports only. Invalid codes get typing help (10 characters, no 0 or 1).
+- A "Check another code" form posts with GET to `/verify?code=…`, which redirects to `/verify/<code>`.
+
+**Manual test**
+- Portal at 360px and 1280px: flip the paper, open and close Show to your doctor (Esc works), click Download, and toggle বাংলা to see the Bangla dates.
+- Verify with a current code, a superseded code and a wrong code, then type a code into the form.

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Bell, Building2, Info, UserRound } from 'lucide-react';
-import { PortalShell } from '@/components/portal/PortalShell';
+import { PortalShell, avatarLetters } from '@/components/portal/PortalShell';
 import { logAdminEvent } from '@/lib/audit-admin';
-import { formatDhakaDate, formatDhakaDateTime, maskEmail, maskPhone } from '@/lib/format';
+import { formatDateLang, formatDateTimeLang, formatNumberLang, maskEmail, maskPhone } from '@/lib/format';
 import { t, type Lang, type MessageKey } from '@/lib/i18n';
 import { getLang } from '@/lib/i18n/server';
 import { patientProfile, requirePatient } from '@/lib/portal/patient';
@@ -31,7 +31,7 @@ export default async function PortalProfilePage() {
       rows: [
         ['portal.fullName', profile.full_name],
         ['portal.patientId', profile.patient_code, true],
-        ['portal.age', `${profile.age_years} ${t(lang, 'portal.years')}`],
+        ['portal.age', `${formatNumberLang(profile.age_years, lang)} ${t(lang, 'portal.years')}`],
         ['portal.sex', sex ? t(lang, sex) : profile.sex],
       ],
     },
@@ -51,22 +51,31 @@ export default async function PortalProfilePage() {
       icon: Building2,
       rows: [
         ['portal.registeredBranch', profile.branches?.name ?? '-'],
-        ['portal.registeredOn', formatDhakaDate(profile.created_at)],
-        ['portal.consent', `${t(lang, 'portal.consentGiven')} · ${formatDhakaDateTime(profile.consent_given_at)} · ${profile.consent_version}`],
+        ['portal.registeredOn', formatDateLang(profile.created_at, lang)],
+        ['portal.consent', `${t(lang, 'portal.consentGiven')} · ${formatDateTimeLang(profile.consent_given_at, lang)} · ${profile.consent_version}`],
       ],
     },
   ];
 
   return (
     <PortalShell lang={lang} active="profile" patient={patient}>
-      <header>
-        <h1 className="font-display text-[1.9rem] leading-tight font-semibold tracking-[-0.01em] text-ink sm:text-[2.1rem]">{t(lang, 'portal.profileTitle')}</h1>
-        <p className="mt-1.5 max-w-2xl text-ink-2">{t(lang, 'portal.profileLede')}</p>
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-ink font-display text-xl font-semibold text-canvas">
+          {avatarLetters(profile.full_name)}
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm text-ink-muted">{t(lang, 'portal.profileTitle')}</p>
+          <h1 className="mt-0.5 font-display text-[2rem] leading-[1.1] font-semibold tracking-[-0.015em] break-words text-ink sm:text-[2.4rem]">{profile.full_name}</h1>
+          <p className="mt-1 font-mono text-sm text-ink-2">{profile.patient_code}</p>
+        </div>
       </header>
+      <p className="mt-6 max-w-2xl text-ink-2">{t(lang, 'portal.profileLede')}</p>
 
-      <div className="mt-8 space-y-6">
-        {sections.map((section) => (
-          <ProfileSection key={section.title} lang={lang} {...section} />
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        {sections.map((section, i) => (
+          <div key={section.title} className={i === sections.length - 1 ? 'lg:col-span-2' : ''}>
+            <ProfileSection lang={lang} {...section} />
+          </div>
         ))}
       </div>
 
@@ -94,7 +103,7 @@ function ProfileSection({ lang, title, icon: Icon, rows }: { lang: Lang; title: 
       </h2>
       <dl className="divide-y divide-line">
         {rows.map(([label, value, mono]) => (
-          <div key={label} className="grid gap-1 px-5 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4">
+          <div key={label} className="grid gap-1 px-5 py-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-4">
             <dt className="text-sm text-ink-muted">{t(lang, label)}</dt>
             <dd className={`min-w-0 font-medium break-words text-ink ${mono ? 'tabular font-mono text-[0.95rem]' : ''}`}>{value}</dd>
           </div>

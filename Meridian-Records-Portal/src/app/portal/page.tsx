@@ -14,7 +14,6 @@ import { PortalFlow } from './PortalFlow';
 
 export const metadata: Metadata = { title: 'Patient portal' };
 
-
 export default async function PortalPage({ searchParams }: PageProps<'/portal'>) {
   if (await getPortalSession()) redirect('/portal/reports');
   const lang = await getLang();

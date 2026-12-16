@@ -237,7 +237,10 @@ export function PortalFlow({ lang, initial, demoPatient = null }: { lang: Lang; 
         </div>
 
         {state.demoCode && (
-          <aside aria-label={t(lang, 'portal.demoSmsTitle')} className="animate-fade-up rounded-lg border border-warning-border bg-warning-bg p-4 text-warning-fg shadow-xs">
+          <aside
+            aria-label={t(lang, 'portal.demoSmsTitle')}
+            className="animate-fade-up rounded-lg border border-warning-border bg-warning-bg p-4 text-warning-fg shadow-xs"
+          >
             <p className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] uppercase">
               <MessageSquareText aria-hidden="true" className="size-4" />
               {t(lang, 'portal.demoSmsTitle')}

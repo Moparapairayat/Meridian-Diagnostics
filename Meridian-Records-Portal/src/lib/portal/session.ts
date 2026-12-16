@@ -29,6 +29,8 @@ function key(): Uint8Array {
 export interface PortalSession {
   patientId: string;
   sid: string;
+  /** When the session cookie stops being valid (ms since epoch), for the on-screen timer. */
+  expiresAt: number;
 }
 
 export async function createPortalSession(patientId: string): Promise<void> {
@@ -48,7 +50,7 @@ export async function getPortalSession(): Promise<PortalSession | null> {
   try {
     const { payload } = await jwtVerify(token, key(), { audience: SESSION_AUDIENCE, algorithms: ['HS256'] });
     if (typeof payload.sub !== 'string' || typeof payload.sid !== 'string') return null;
-    return { patientId: payload.sub, sid: payload.sid };
+    return { patientId: payload.sub, sid: payload.sid, expiresAt: (payload.exp ?? 0) * 1000 };
   } catch {
     return null;
   }

@@ -57,3 +57,19 @@ export function formatBdt(amount: number): string {
 }
 
 export const SEX_LABELS: Record<string, string> = { female: 'Female', male: 'Male', other: 'Other' };
+
+// Language-aware dates for the bilingual portal: Bangla uses Bangla month names and digits.
+const LOCALE: Record<'en' | 'bn', string> = { en: 'en-GB', bn: 'bn-BD' };
+
+export function formatDateLang(value: string | Date, lang: 'en' | 'bn'): string {
+  return new Intl.DateTimeFormat(LOCALE[lang], { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
+}
+
+export function formatDateTimeLang(value: string | Date, lang: 'en' | 'bn'): string {
+  const time = new Intl.DateTimeFormat(LOCALE[lang], { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value));
+  return `${formatDateLang(value, lang)}, ${time}`;
+}
+
+export function formatNumberLang(value: number, lang: 'en' | 'bn'): string {
+  return new Intl.NumberFormat(LOCALE[lang]).format(value);
+}
