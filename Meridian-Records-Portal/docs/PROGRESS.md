@@ -519,3 +519,26 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - `src/lib/pdf/data.ts` also loads `test_catalog.specimen` and `order_items.sample_barcode`.
 - **Manual test:** release an order as the pathologist, or open a report whose PDF has not been generated yet. Check the layout at A4, then scan the QR code.
 - **Known issue:** PDFs that are already stored keep the old design. Only newly released or amended reports (and seeded reports with `pdf_path = null`) use the new layout.
+
+## Patient portal dashboard and "My details"
+- New `src/components/portal/PortalShell.tsx` gives signed-in patients a dashboard layout:
+  - laptop (lg+): a sidebar with the patient's initials, name and ID, links to My reports, My details, Test preparation and Privacy notice, a "Secure session" note and Log out
+  - phone/tablet: a top bar (logo, language toggle, log out) with scrollable tabs
+- `/portal/reports` was redesigned:
+  - a welcome card with three counts: reports, not downloaded yet, latest report date
+  - report cards showing the tests as chips, release time, branch, version, a New/Downloaded status, the amended note, and the Download button
+  - a help column: how to check a report is genuine (QR), the privacy note (no reports by email or WhatsApp), and the preparation link
+- New `/portal/profile` ("My details") is a **read-only** view of the patient's own record:
+  - personal details
+  - contact and notifications: phone and email are **masked**
+  - registration and consent: branch, date, consent time and version
+  - corrections stay with reception (SPEC 4). This page is a small, read-only addition to SPEC 8.1, for the patient's right to see their own data.
+  - Opening the page writes an audit row `portal_view_profile` (actor `patient`, no personal fields in `details`).
+- `patientReports` now also loads the branch name, and `patientProfile()` was added in `src/lib/portal/patient.ts`. Both strings files (en/bn) have the new keys.
+- **Manual test:**
+  - Log in to `/portal` with the demo patient.
+  - Check the sidebar at 1280px and the tabs at 360px.
+  - Open My details and confirm the phone and email are masked.
+  - As manager, `/staff/audit` should show `portal_view_profile`.
+  - Toggle বাংলা.
+- **Known issue (older):** the global "Demo – synthetic data only" banner (SPEC 7.6) is not rendered in `src/app/layout.tsx`. The `demo.banner` text exists but no component uses it.

@@ -2,7 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/lib/database.types';
 
-export type PortalAction = 'portal_login' | 'portal_download' | 'portal_otp_failed' | 'portal_locked';
+export type PortalAction = 'portal_login' | 'portal_download' | 'portal_otp_failed' | 'portal_locked' | 'portal_view_profile';
 
 /**
  * Audit rows written by admin-client code (patients and the public have no
