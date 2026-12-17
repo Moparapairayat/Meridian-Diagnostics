@@ -237,7 +237,7 @@ export function StaffShell({
   }, [open]);
 
   return (
-    <div className="flex min-h-dvh flex-1">
+    <div className="flex flex-1">
       <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 flex-col border-r border-line-strong/70 bg-surface px-5 pb-6 lg:flex print:hidden">
         <Link href="/staff" className="-mx-5 mb-6 flex h-18 shrink-0 items-center border-b border-line-strong/70 px-6.5">
           <Logo className="h-12 w-auto" />

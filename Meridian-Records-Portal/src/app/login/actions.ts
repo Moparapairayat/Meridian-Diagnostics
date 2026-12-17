@@ -1,6 +1,8 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { DEMO_ROLE_KEYS, demoStaffEmail } from '@/lib/auth/demo-accounts';
 import { markActive } from '@/lib/auth/staff';
 import { safeNextPath } from '@/lib/auth/roles';
 import { createClient } from '@/lib/supabase/server';
@@ -33,6 +35,42 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     // Log the category only, never the email or password.
     console.warn('login failed', error.code ?? error.status);
     return { error: 'The email or password is not correct.', email: typedEmail };
+  }
+
+  await markActive();
+  redirect(safeNextPath(parsed.data.next));
+}
+
+export interface DemoSignInState {
+  error?: string;
+}
+
+const demoSignInSchema = z.object({
+  role: z.enum(DEMO_ROLE_KEYS),
+  next: z.string().max(200).optional(),
+});
+
+/**
+ * Demo mode only: signs in as one of the six seeded demo staff accounts. The
+ * browser posts only a role key; the address and the shared demo password are
+ * read from the server environment and never reach the page.
+ */
+export async function demoSignIn(_prev: DemoSignInState, formData: FormData): Promise<DemoSignInState> {
+  const unavailable = { error: 'Demo sign-in is not available right now. Use your email and password instead.' };
+  if (process.env.NEXT_PUBLIC_DEMO_MODE !== 'true') return unavailable;
+
+  const parsed = demoSignInSchema.safeParse({ role: formData.get('role'), next: formData.get('next') ?? undefined });
+  if (!parsed.success) return unavailable;
+
+  const email = demoStaffEmail(process.env.DEMO_INBOX, parsed.data.role);
+  const password = process.env.SEED_DEMO_PASSWORD;
+  if (!email || !password) return unavailable;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    console.warn('demo sign-in failed', error.code ?? error.status);
+    return unavailable;
   }
 
   await markActive();

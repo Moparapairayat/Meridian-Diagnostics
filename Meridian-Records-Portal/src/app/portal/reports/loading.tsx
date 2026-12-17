@@ -2,7 +2,7 @@
 export default function PortalReportsLoading() {
   const bar = 'rounded-md bg-sunken motion-safe:animate-pulse';
   return (
-    <div className="flex min-h-dvh flex-1 flex-col" aria-busy="true">
+    <div className="flex flex-1 flex-col" aria-busy="true">
       <div className="h-16 border-b border-line" />
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 sm:px-6 lg:pt-12">
         <div className={`h-4 w-40 ${bar}`} />

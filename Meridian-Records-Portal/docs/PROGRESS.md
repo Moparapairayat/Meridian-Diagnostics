@@ -492,9 +492,9 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - Only counts, codes, names and statuses are shown; no result values (data minimisation). Revenue, appointments and doctor lists from the reference design were left out because they are outside the spec.
 - How to test: sign in as each demo role and open `/staff` at 360 px, 1024 px and 1440 px; check there is no sideways scroll, the badges match the worklists, and arrow keys move the chart marker.
 
-## One-click staff demo sign-in (2026-12-11)
+## One-click staff demo sign-in (2026-12-11) — replaced on 2026-12-17, see "Demo security hardening"
 - In demo mode the "Demo accounts" list on `/login` now signs in with one click: it fills the demo email and the shared demo password and submits. The password is shown in the list so an assessor can also type it.
-- The password comes from `SEED_DEMO_PASSWORD`, which is therefore public in demo mode and must be a throwaway demo password (set locally to `Meridian-Demo-2026`; the six demo staff users were updated to it with the admin API, no re-seed). Set `SEED_DEMO_PASSWORD` and `DEMO_INBOX` on Vercel too.
+- The password comes from `SEED_DEMO_PASSWORD`, which is therefore public in demo mode and must be a throwaway demo password (the six demo staff users were updated to it with the admin API, no re-seed). Set `SEED_DEMO_PASSWORD` and `DEMO_INBOX` on Vercel too.
 - Trade-off: on a public demo deployment anyone with the link can sign in as any demo role, including manager. Acceptable only because all data is synthetic; with `NEXT_PUBLIC_DEMO_MODE` off the helper disappears.
 - Follow-up (same day): the stat tiles now use fuller brand colours (teal, gold, coral with ink text; deep teal with white text; all checked >= 5.5:1), the "Overview" row was removed (a screen-reader-only h1 remains), and the role's main task moved into the top bar as a button (from 1280 px) next to a bell that shows how many orders wait in the role's work screen and links to it.
 
@@ -589,3 +589,25 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - **Totals strip** has 2, 3 or 6 columns (6 from 1400px), and its labels are not truncated.
 - **Header:** the search pill truncates its text instead of wrapping. The greeting, action button, date chip and avatar name appear only at the widths they fit.
 - **Manual test:** open `/staff` as manager and reception at 360, 768, 1024, 1366 and 1440px. There should be no horizontal scrolling and no clipped labels.
+
+## Demo security hardening (2026-12-17)
+- **Demo sign-in without exposing anything.** `/login` no longer lists demo addresses or shows the demo password. In demo mode a "Demo sign-in" panel shows one button per role ("Sign in as Manager (demo)" …). Each button posts only a role key to the `demoSignIn` Server Action (zod enum of six keys), which builds the address from `DEMO_INBOX` and signs in with `SEED_DEMO_PASSWORD` on the server. `LoginForm` lost its `demoAccounts`/`demoPassword` props. Checked: the HTML and the RSC payload of `/login` contain neither the inbox nor the password.
+- **Password change only from a real emailed link.** `/auth/confirm` sets a signed httpOnly cookie `pw_reset_ok` (jose HS256, 10 minutes, `path=/reset-password`, bound to the user id) after a `recovery` or `invite` link, or after the PKCE code flow with `next=/reset-password`. The `/reset-password` page and `updatePassword` require it (cookie `sub` must equal the session user) and delete it on success. A signed-in session alone can no longer open the password form. Signed with `PORTAL_SESSION_SECRET` under its own audience, so no new variable.
+- **Demo accounts keep their password.** In demo mode the six demo staff accounts cannot change their password (`updatePassword` refuses, the page shows "Password locked"), and `forgot-password` sends them no email while answering exactly as for any other address.
+- **Demo banner restored** (SPEC 7.6): `src/components/DemoBanner.tsx`, rendered in the root layout on every page, bilingual (`demo.banner`), ink on white text (>= 13:1), hidden only when printing labels. The shells no longer use `min-h-dvh` (the body flex column fills the screen), so the banner adds no extra scroll. The site title is now "Meridian Records Portal (Demo)".
+- **Email allowlist in demo mode.** `sendEmail` only sends to `DEMO_INBOX`, its plus-addresses, or addresses in the new `EMAIL_ALLOWLIST` (comma-separated). Anything else is not sent and gets a `notifications` row with status `failed` and error `not on demo allowlist`. Pure logic in `src/lib/email/allowlist.ts`, unit-tested.
+- **Migration `20261217100000_settings_update_aal2.sql`:** a restrictive update policy on `app_settings`: while `require_manager_mfa` is true, updates need `aal2`, so an aal1 manager cannot switch MFA off. `test-rls` cases 20–22 (manager may update while MFA is off; aal1 manager cannot switch it off while enforced; aal1 manager cannot read `audit_log` while enforced). The script restores the original setting in a `finally` block.
+- **README** now lists only features that exist, with a "Not built yet" section (Knowledge Hub, audit page, KPI dashboard, MFA pages, live email).
+- Tests: `tests/demo-security.test.ts` (demo addresses and the allowlist). 84 unit tests pass.
+
+### How to test
+1. `/login` → *Demo sign-in* → *Sign in as Manager (demo)* → lands on `/staff`. View the page source: no email address or password.
+2. Signed in, open `/reset-password` directly → sent back (no reset cookie).
+3. `/forgot-password` with a demo staff address → same "check your email" message, no email sent.
+4. Every page shows the "Demo – synthetic data only" bar; switch to Bangla on `/portal` and it is translated.
+5. `npx supabase db push`, then `npm run test:rls` → cases 20–22 PASS.
+
+### Known issues
+- App checks cannot stop a signed-in demo user from calling the Supabase Auth API directly (`updateUser` with the publishable key and their session). Mitigations, not built: a daily cron that resets the demo passwords, or the Supabase "Secure password change" setting.
+- The previous demo password was public (on the old login page and in this file's git history). Rotate `SEED_DEMO_PASSWORD` after deploying.
+- MFA pages and a settings screen do not exist yet, so the new policy is proven only by `test-rls`.

@@ -1,6 +1,7 @@
 import 'server-only';
 import type { ReactElement } from 'react';
 import { Resend } from 'resend';
+import { isAllowedDemoRecipient, parseAllowlist } from '@/lib/email/allowlist';
 import { maskEmail } from '@/lib/format';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -46,7 +47,13 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean }>
   let providerId: string | null = null;
   let errorText: string | null = null;
 
-  if (!api || !from) {
+  if (
+    process.env.NEXT_PUBLIC_DEMO_MODE === 'true' &&
+    !isAllowedDemoRecipient(input.to, process.env.DEMO_INBOX, parseAllowlist(process.env.EMAIL_ALLOWLIST))
+  ) {
+    // Demo mode: never email addresses outside the demo inbox or the allowlist.
+    errorText = 'not on demo allowlist';
+  } else if (!api || !from) {
     errorText = 'email not configured';
   } else {
     try {

@@ -5,10 +5,13 @@ Academic prototype for the OTHM Level 5 Extended Diploma in IT, unit "Managing D
 Meridian Diagnostics is a **fictional** five-branch diagnostic chain in Bangladesh. **All data is synthetic.** The app replaces triple data entry, hand-labelling, re-typing and WhatsApp report sharing with:
 
 - one cross-branch patient record with role-based access (Row Level Security)
-- an OTP patient portal for downloading signed reports
+- an order workflow from registration to release: barcode labels, simulated analyser import, pathologist e-sign, re-test and amendment
+- signed PDF reports in private storage
+- an OTP patient portal (English / Bangla) for downloading those reports
 - QR verification of every PDF report
-- a bilingual (English / Bangla) Knowledge Hub
-- a full audit trail
+- an audit trail in the database: every write is logged by triggers, and record views, searches, portal logins and downloads are logged by the app
+
+See [Not built yet](#not-built-yet) for the parts of the specification that are still missing.
 
 The full specification is in [`docs/SPEC.md`](docs/SPEC.md). The build log, with manual test steps for each part, is in [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
@@ -16,7 +19,7 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). The build log, with
 
 **https://meridiandiagnostics.vercel.app**
 
-- **Staff:** open *Staff sign in*. In demo mode the login page lists the six demo accounts (receptionist ×2, sample collector, lab technician, pathologist, manager). Click one to sign in. The shared demo password is shown on the same page.
+- **Staff:** open *Staff sign in*, then *Demo sign-in*, and pick a role (receptionist ×2, sample collector, lab technician, pathologist, manager). The server signs you in to that shared demo account; no address or password is shown. Demo accounts cannot change their password.
 - **Patient portal:** open *Patient portal*. A synthetic demo patient is already filled in. Choose **SMS (Demo)**, and the one-time code appears on screen in a "Demo SMS" box.
 - **Report verification:** scan the QR code on any downloaded PDF, or enter its code at `/verify`.
 
@@ -27,7 +30,16 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). The build log, with
 3. **Collector → Lab → Pathologist:** mark the sample collected and send it to the lab, import results from the simulated analyser, then e-sign and release.
 4. **Patient portal:** log in with the OTP, download the PDF and use *Show to your doctor*.
 5. **Verify:** scan the PDF's QR code. The page shows "Valid report".
-6. **Knowledge Hub:** search "fasting" and open the article.
+
+## Not built yet
+
+These parts of [`docs/SPEC.md`](docs/SPEC.md) are not in the app yet:
+
+- **Knowledge Hub** (`/staff/knowledge`): the bilingual articles and search. Patients do see test-preparation guidance on the portal.
+- **Audit log page** (`/staff/audit`): audit rows are written, but there is no screen to browse them.
+- **KPI dashboard** (`/staff/dashboard`).
+- **Manager MFA pages** (`/staff/mfa/*`). The database policies for MFA are in place and tested by `npm run test:rls`.
+- **Email in the live demo:** the email code and templates exist, but no Resend key is set on the live site, so no email is sent there. Use **SMS (Demo)** for the portal code. In demo mode email only ever goes to the demo inbox or addresses on `EMAIL_ALLOWLIST`.
 
 ## Tech stack
 
@@ -73,4 +85,6 @@ docs/            specification, progress log, RLS test results
 - RLS is enabled on every table (default deny). Each Server Action and Route Handler re-checks the user's role.
 - Secrets are kept out of the repository. `.env.example` lists only the variable names.
 - Emails never contain health data. They only point to the secure portal.
+- A password can only be changed from a real emailed reset link (a short-lived signed cookie set by `/auth/confirm`).
+- A "Demo – synthetic data only" banner is shown on every page.
 - The Supabase Free plan has no automatic backups. A production deployment would use a paid tier with daily backups.

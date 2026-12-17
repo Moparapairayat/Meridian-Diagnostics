@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Inter, Noto_Sans_Bengali, Noto_Serif_Bengali } from 'next/font/google';
+import { DemoBanner } from '@/components/DemoBanner';
 import { t } from '@/lib/i18n';
 import { getLang } from '@/lib/i18n/server';
 import './globals.css';
@@ -33,8 +34,8 @@ const notoSerifBengali = Noto_Serif_Bengali({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Meridian Records Portal',
-    template: '%s · Meridian Records Portal',
+    default: 'Meridian Records Portal (Demo)',
+    template: '%s · Meridian Records Portal (Demo)',
   },
   description: 'Academic prototype for a fictional diagnostic chain. Demo with synthetic data only.',
   robots: { index: false, follow: false },
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
         >
           {t(lang, 'a11y.skipToContent')}
         </a>
+        <DemoBanner lang={lang} />
         {children}
       </body>
     </html>

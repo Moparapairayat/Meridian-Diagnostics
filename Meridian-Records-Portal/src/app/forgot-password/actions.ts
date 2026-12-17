@@ -1,6 +1,7 @@
 'use server';
 
 import { appUrl } from '@/lib/app-url';
+import { isPasswordLockedDemoAccount } from '@/lib/auth/demo-lock';
 import { createClient } from '@/lib/supabase/server';
 import { forgotPasswordSchema } from '@/lib/validation/auth';
 
@@ -16,6 +17,9 @@ export interface ForgotState {
 export async function requestPasswordReset(_prev: ForgotState, formData: FormData): Promise<ForgotState> {
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get('email') });
   if (!parsed.success) return { error: 'Enter a valid email address.' };
+
+  // Demo accounts are shared: send nothing, but answer exactly the same way.
+  if (isPasswordLockedDemoAccount(parsed.data.email)) return { sent: true };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {

@@ -63,7 +63,7 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-dvh flex-1 flex-col items-center justify-center bg-[#efebe5] sm:p-5">
+    <div className="relative flex flex-1 flex-col items-center justify-center bg-[#efebe5] sm:p-5">
       {/* Decorative DNA helices in the empty space either side of the card (wide screens only). */}
       <DnaHelix className="absolute top-1/2 left-[calc((100%_-_56rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:left-[calc((100%_-_62rem)/4_-_35px)]" />
       <DnaHelix turnSeconds={7.5} className="absolute top-1/2 right-[calc((100%_-_56rem)/4_-_35px)] hidden max-h-[86dvh] -translate-y-1/2 overflow-hidden opacity-70 xl:flex 2xl:right-[calc((100%_-_62rem)/4_-_35px)]" />

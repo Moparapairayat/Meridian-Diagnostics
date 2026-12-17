@@ -69,7 +69,7 @@ export function PortalShell({
   );
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col">
+    <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
           <Link href="/portal/reports" className="shrink-0 rounded-lg" aria-label="Meridian Diagnostics, patient portal">
