@@ -581,3 +581,11 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 **Manual test**
 - Portal at 360px and 1280px: flip the paper, open and close Show to your doctor (Esc works), click Download, and toggle বাংলা to see the Bangla dates.
 - Verify with a current code, a superseded code and a wrong code, then type a code into the form.
+
+## Staff dashboard: mobile and laptop responsive
+- **KPI cards** (`KpiCard`) use container queries: the icon sits above the number in narrow cards and beside it in wider ones. Mini stats hide their icon when space is tight.
+- **Orders overview** spans the full width on tablets. Its mini stats switch between 3 columns and 1 column depending on the space.
+- **Branch summary** shows rows on phones, 3 columns from `sm` and all 5 branches from `md`.
+- **Totals strip** has 2, 3 or 6 columns (6 from 1400px), and its labels are not truncated.
+- **Header:** the search pill truncates its text instead of wrapping. The greeting, action button, date chip and avatar name appear only at the widths they fit.
+- **Manual test:** open `/staff` as manager and reception at 360, 768, 1024, 1366 and 1440px. There should be no horizontal scrolling and no clipped labels.

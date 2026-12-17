@@ -78,7 +78,12 @@ function NavLinks({ items, counts = {}, onNavigate }: { items: readonly NavItem[
                 active ? 'bg-primary text-white shadow-sm' : 'text-ink-2 hover:bg-primary-soft hover:text-ink'
               }`}
             >
-              <Icon aria-hidden="true" size={20} weight={active ? 'fill' : 'duotone'} className={`shrink-0 ${active ? 'text-white' : 'text-primary/80 group-hover:text-primary'}`} />
+              <Icon
+                aria-hidden="true"
+                size={20}
+                weight={active ? 'fill' : 'duotone'}
+                className={`shrink-0 ${active ? 'text-white' : 'text-primary/80 group-hover:text-primary'}`}
+              />
               {item.label}
               {counts[item.href] ? (
                 <span
@@ -107,17 +112,7 @@ function NavSection({ title, children }: { title: string; children: React.ReactN
   );
 }
 
-function SidebarBody({
-  items,
-  user,
-  counts,
-  onNavigate,
-}: {
-  items: readonly NavItem[];
-  user: ShellUser;
-  counts: Record<string, number>;
-  onNavigate?: () => void;
-}) {
+function SidebarBody({ items, user, counts, onNavigate }: { items: readonly NavItem[]; user: ShellUser; counts: Record<string, number>; onNavigate?: () => void }) {
   const { work, reference } = splitNav(items);
   return (
     <>
@@ -140,7 +135,10 @@ function SidebarBody({
           onClick={onNavigate}
           className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-3 transition-colors hover:border-brand-gold hover:bg-gold-soft/60"
         >
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-linear-145 from-[#fbd56a] to-[#df9414] text-white shadow-[0_6px_14px_-4px_rgb(223_148_20/0.55)]">
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-linear-145 from-[#fbd56a] to-[#df9414] text-white shadow-[0_6px_14px_-4px_rgb(223_148_20/0.55)]"
+          >
             <Lifebuoy size={20} weight="duotone" />
           </span>
           <span className="min-w-0 leading-tight">
@@ -155,9 +153,7 @@ function SidebarBody({
         </div>
       </div>
       <div className="border-t border-line pt-3">
-        <p className="px-3.5 text-xs text-ink-muted">
-          {user.branchName} branch · signs out after 15 minutes idle
-        </p>
+        <p className="px-3.5 text-xs text-ink-muted">{user.branchName} branch · signs out after 15 minutes idle</p>
         <form action="/auth/signout" method="post" className="mt-2">
           <button
             type="submit"
@@ -173,7 +169,12 @@ function SidebarBody({
 }
 
 const today = () =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date());
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date());
 
 /**
  * Staff frame: white sidebar (desktop) or slide-over menu (phone), a top bar
@@ -261,7 +262,7 @@ export function StaffShell({
             <Logo className="h-9 w-auto" />
           </Link>
 
-          <div className="hidden min-w-0 leading-tight lg:block">
+          <div className="hidden shrink-0 leading-tight lg:block">
             <p className="truncate text-lg font-semibold text-ink">
               Hello, {firstName(user.fullName)} <span aria-hidden="true">👋</span>
             </p>
@@ -271,10 +272,10 @@ export function StaffShell({
           {canSearch && (
             <Link
               href="/staff/search"
-              className="mx-auto hidden min-h-11 w-full max-w-sm items-center gap-2.5 rounded-full border border-line bg-canvas px-4 text-sm text-ink-muted transition-colors hover:border-brand-gold hover:bg-gold-soft/60 hover:text-ink-2 md:flex"
+              className="mx-auto hidden min-h-11 w-full max-w-sm min-w-0 items-center gap-2.5 rounded-full border border-line bg-canvas px-4 text-sm text-ink-muted transition-colors hover:border-brand-gold hover:bg-gold-soft/60 hover:text-ink-2 md:flex"
             >
-              <Search aria-hidden="true" className="size-4" />
-              Search patients by ID, phone or name…
+              <Search aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate">Search patients by ID, phone or name…</span>
             </Link>
           )}
 
@@ -296,7 +297,10 @@ export function StaffShell({
               >
                 <Bell aria-hidden="true" size={20} weight="duotone" />
                 {waiting > 0 && (
-                  <span aria-hidden="true" className="tabular absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand-gold px-1 text-[0.7rem] font-bold text-ink ring-2 ring-surface">
+                  <span
+                    aria-hidden="true"
+                    className="tabular absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-brand-gold px-1 text-[0.7rem] font-bold text-ink ring-2 ring-surface"
+                  >
                     {waiting}
                   </span>
                 )}
@@ -309,7 +313,7 @@ export function StaffShell({
               <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-gold-soft text-sm font-bold text-gold-ink ring-2 ring-brand-gold/60">
                 {initialsOf(user.fullName)}
               </span>
-              <span className="hidden leading-tight sm:block">
+              <span className="hidden leading-tight xl:block">
                 <span className="block text-sm font-semibold whitespace-nowrap text-ink">{user.fullName}</span>
                 <span className="block text-xs text-ink-muted">
                   {user.roleLabel} · <span className="sr-only">Branch: </span>
@@ -325,11 +329,22 @@ export function StaffShell({
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Staff menu" id="staff-drawer">
-          <button type="button" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-[2px]" />
+          <button
+            type="button"
+            aria-label="Close menu"
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 animate-fade-in bg-ink/40 backdrop-blur-[2px]"
+          />
           <div ref={panel} className="relative flex h-full w-[85%] max-w-xs animate-slide-in flex-col bg-surface px-5 py-6 shadow-lg">
             <div className="mb-7 flex items-center justify-between">
               <Logo className="h-10 w-auto" />
-              <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-sunken" aria-label="Close menu">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="grid size-11 place-items-center rounded-md text-ink-2 hover:bg-sunken"
+                aria-label="Close menu"
+              >
                 <X aria-hidden="true" className="size-5" />
               </button>
             </div>

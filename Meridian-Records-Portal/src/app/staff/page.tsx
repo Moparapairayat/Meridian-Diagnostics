@@ -45,11 +45,19 @@ const TOTAL_TONES: Tone[] = ['teal', 'gold', 'green', 'coral', 'blue', 'teal'];
 const fmtNum = new Intl.NumberFormat('en-IN');
 
 function dayLabel(day: string, opts: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', ...opts }).format(new Date(`${day}T12:00:00+06:00`));
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    ...opts,
+  }).format(new Date(`${day}T12:00:00+06:00`));
 }
 
 function timeOf(iso: string): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date(iso));
 }
 
 function shiftMonth(month: string, n: number): string {
@@ -80,11 +88,31 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
   const weekTotal = d.week.reduce((s, w) => s + (w.orders ?? 0), 0);
   const branchTotal = d.branches.reduce((s, b) => s + b.current, 0);
 
-  const totals: { icon: PhosphorIcon; label: string; value: number; note?: string }[] = [
-    { icon: UsersThree, label: 'Total patients', value: d.totals.patients, note: 'All five branches' },
+  const totals: {
+    icon: PhosphorIcon;
+    label: string;
+    value: number;
+    note?: string;
+  }[] = [
+    {
+      icon: UsersThree,
+      label: 'Total patients',
+      value: d.totals.patients,
+      note: 'All five branches',
+    },
     { icon: Package, label: 'Total orders', value: d.totals.orders },
-    { icon: SealCheck, label: 'Reports delivered', value: d.totals.delivered, note: d.totals.orders ? `${Math.round((d.totals.delivered / d.totals.orders) * 100)}% of orders` : undefined },
-    { icon: DownloadSimple, label: 'Portal downloads', value: d.totals.downloads, note: d.totals.delivered ? `${Math.round((d.totals.downloads / d.totals.delivered) * 100)}% of reports` : undefined },
+    {
+      icon: SealCheck,
+      label: 'Reports delivered',
+      value: d.totals.delivered,
+      note: d.totals.orders ? `${Math.round((d.totals.delivered / d.totals.orders) * 100)}% of orders` : undefined,
+    },
+    {
+      icon: DownloadSimple,
+      label: 'Portal downloads',
+      value: d.totals.downloads,
+      note: d.totals.delivered ? `${Math.round((d.totals.downloads / d.totals.delivered) * 100)}% of reports` : undefined,
+    },
     { icon: IdentificationBadge, label: 'Active staff', value: d.totals.staff },
     { icon: TestTube, label: 'Tests offered', value: d.totals.tests },
   ];
@@ -118,13 +146,18 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
           </nav>
           <span className="tabular inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm font-medium text-ink-2">
             <CalendarDots aria-hidden="true" weight="duotone" size={18} className="text-primary" />
-            {dayLabel(d.from, { day: 'numeric', month: 'short' })} – {dayLabel(d.today, { day: 'numeric', month: 'short', year: 'numeric' })}
+            {dayLabel(d.from, { day: 'numeric', month: 'short' })} –{' '}
+            {dayLabel(d.today, {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })}
           </span>
         </div>
       </header>
 
       {/* KPI cards */}
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={`Last ${range} days`}>
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label={`Last ${range} days`}>
         <li>
           <KpiCard icon={UserPlus} tone="teal" label="New patients" value={fmtNum.format(d.kpi.patients.current)} {...d.kpi.patients} note={vs} />
         </li>
@@ -140,8 +173,8 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
       </ul>
 
       {/* Calendar · activity chart · top tests */}
-      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
-        <Panel id="orders-overview-h" title="Orders overview" className="lg:col-span-2 xl:col-span-1">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)]">
+        <Panel id="orders-overview-h" title="Orders overview" className="md:col-span-2 xl:col-span-1">
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_10rem] xl:grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_9.5rem]">
             <MonthCalendar
               month={d.month}
@@ -150,12 +183,15 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
               prevHref={href({ m: shiftMonth(d.month, -1) })}
               nextHref={d.month < d.today.slice(0, 7) ? href({ m: shiftMonth(d.month, 1) }) : undefined}
             />
-            <div className="grid content-start gap-3 xl:grid-cols-3 2xl:grid-cols-1">
+            <div className="grid grid-cols-3 content-start gap-2.5 md:grid-cols-1 xl:grid-cols-3 2xl:grid-cols-1">
               <MiniStat icon={ClipboardText} tone="teal" label="Today's orders" value={d.ordersToday} />
               <MiniStat icon={CheckCircle} tone="green" label="Released today" value={d.releasedToday} />
               <MiniStat icon={Hourglass} tone="gold" label="In progress" value={pending} />
               {can('/staff/search') && (
-                <Link href="/staff/search" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline hover:underline-offset-4 xl:col-span-3 2xl:col-span-1">
+                <Link
+                  href="/staff/search"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline hover:underline-offset-4 col-span-3 md:col-span-1 xl:col-span-3 2xl:col-span-1"
+                >
                   Find a patient
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
@@ -164,7 +200,11 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
           </div>
         </Panel>
 
-        <Panel id="activity-h" title="Order activity" action={<span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-ink-2">This week</span>}>
+        <Panel
+          id="activity-h"
+          title="Order activity"
+          action={<span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-ink-2">This week</span>}
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="tabular text-[1.6rem] leading-none font-bold text-ink">
               {weekTotal}
@@ -173,7 +213,13 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
             <Trend current={weekTotal} previous={d.weekPrevTotal} note="vs same days last week" />
           </div>
           <div className="mt-3">
-            <AreaChart caption="Orders per day this week" points={d.week.map((w) => ({ label: dayLabel(w.day, { weekday: 'short' }), value: w.orders }))} />
+            <AreaChart
+              caption="Orders per day this week"
+              points={d.week.map((w) => ({
+                label: dayLabel(w.day, { weekday: 'short' }),
+                value: w.orders,
+              }))}
+            />
           </div>
         </Panel>
 
@@ -189,9 +235,9 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
                       <span className="line-clamp-2 block text-sm leading-snug font-semibold text-ink">{t.name}</span>
                       <span className="block font-mono text-xs text-ink-muted">{t.code}</span>
                     </span>
-                    <span className="tabular text-right">
-                      <span className="block text-base font-bold text-ink">{t.count}</span>
-                      <span className="block text-[0.7rem] text-ink-muted">ordered</span>
+                    <span className="tabular shrink-0 rounded-full bg-sunken px-2.5 py-1 text-sm font-bold text-ink">
+                      {t.count}
+                      <span className="sr-only"> ordered</span>
                     </span>
                   </li>
                 );
@@ -206,19 +252,27 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
       {/* Branch summary · today's activity */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel id="branches-h" title="Branch summary" action={<span className="text-xs text-ink-muted">Orders, last {range} days</span>}>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="grid gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-5">
             {d.branches.map((b, i) => {
               const tone = BRANCH_TONES[i % BRANCH_TONES.length];
               return (
-                <li key={b.code} className={`rounded-2xl border p-4 ${b.mine ? 'border-primary/50 bg-primary-soft/40' : 'border-line'}`}>
+                <li
+                  key={b.code}
+                  className={`flex items-center gap-3 rounded-2xl border p-3 sm:block sm:p-4 ${b.mine ? 'border-primary/50 bg-primary-soft/40' : 'border-line'}`}
+                >
                   <IconTile icon={Buildings} tone={tone} />
-                  <p className="mt-3 text-sm font-semibold text-ink">
+                  <p className="min-w-0 flex-1 text-sm font-semibold text-ink sm:mt-3">
                     {b.name}
                     {b.mine && <span className="ml-1.5 rounded-full bg-primary px-1.5 py-0.5 align-middle text-[0.65rem] font-bold text-white">You</span>}
                   </p>
-                  <p className="tabular mt-1 text-2xl font-bold text-ink">{b.current}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-ink-muted">
-                    Orders
+                  <p className="tabular text-xl font-bold text-ink sm:mt-1 sm:text-2xl">
+                    {b.current}
+                    <span className="sr-only"> orders</span>
+                  </p>
+                  <p className="flex w-20 flex-wrap items-center justify-end gap-1 text-xs text-ink-muted sm:mt-0.5 sm:w-auto sm:justify-between">
+                    <span aria-hidden="true" className="hidden sm:inline">
+                      Orders
+                    </span>
                     <Trend current={b.current} previous={b.previous} />
                   </p>
                 </li>
@@ -233,14 +287,23 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
                   <span
                     key={b.code}
                     className="h-full border-r-2 border-surface last:border-r-0"
-                    style={{ width: `${(b.current / branchTotal) * 100}%`, background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid }}
+                    style={{
+                      width: `${(b.current / branchTotal) * 100}%`,
+                      background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid,
+                    }}
                   />
                 ))}
               </div>
               <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
                 {d.branches.map((b, i) => (
                   <li key={b.code} className="flex items-center gap-1.5">
-                    <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid }} />
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full"
+                      style={{
+                        background: TONE[BRANCH_TONES[i % BRANCH_TONES.length]].solid,
+                      }}
+                    />
                     {b.name} <span className="tabular font-semibold text-ink">{Math.round((b.current / branchTotal) * 100)}%</span>
                   </li>
                 ))}
@@ -258,7 +321,10 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
                   <span className="flex min-w-0 items-start justify-between gap-2">
                     <span className="min-w-0">
                       {e.patientId ? (
-                        <Link href={`/staff/patients/${e.patientId}`} className="block truncate text-sm font-semibold text-ink hover:text-primary hover:underline hover:underline-offset-4">
+                        <Link
+                          href={`/staff/patients/${e.patientId}`}
+                          className="block truncate text-sm font-semibold text-ink hover:text-primary hover:underline hover:underline-offset-4"
+                        >
                           {e.patientName}
                         </Link>
                       ) : (
@@ -278,19 +344,24 @@ export default async function StaffDashboardPage({ searchParams }: PageProps<'/s
           ) : (
             <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-ink-muted">Nothing has happened yet today.</p>
           )}
-          <p className="mt-3 text-xs text-ink-muted">{STATUS_LABELS.registered} to {STATUS_LABELS.downloaded.toLowerCase()}, newest first.</p>
+          <p className="mt-3 text-xs text-ink-muted">
+            {STATUS_LABELS.registered} to {STATUS_LABELS.downloaded.toLowerCase()}, newest first.
+          </p>
         </Panel>
       </div>
 
       {/* Totals strip */}
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl bg-primary-soft/70 p-5 ring-1 ring-[#cfe3e1] sm:grid-cols-3 xl:grid-cols-6" aria-label="All-time totals">
+      <ul
+        className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-2xl bg-primary-soft/70 p-5 ring-1 ring-[#cfe3e1] sm:grid-cols-3 min-[1400px]:grid-cols-6"
+        aria-label="All-time totals"
+      >
         {totals.map((t, i) => (
           <li key={t.label} className="flex items-center gap-3">
             <IconTile icon={t.icon} tone={TOTAL_TONES[i]} />
             <span className="min-w-0">
-              <span className="block truncate text-xs font-medium text-primary-ink">{t.label}</span>
+              <span className="block text-xs leading-snug font-medium text-primary-ink">{t.label}</span>
               <span className="tabular block text-lg leading-tight font-bold text-ink">{fmtNum.format(t.value)}</span>
-              {t.note && <span className="block truncate text-[0.7rem] text-ink-2">{t.note}</span>}
+              {t.note && <span className="block text-[0.7rem] leading-snug text-ink-2">{t.note}</span>}
             </span>
           </li>
         ))}

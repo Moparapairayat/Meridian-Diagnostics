@@ -50,12 +50,12 @@ const TILE_SIZE = {
  * Glossy gradient tile with a white duotone icon (decorative, hidden from
  * screen readers): brand gradient, a soft top highlight and a tinted shadow.
  */
-export function IconTile({ icon: Icon, tone, size = 'md' }: { icon: PhosphorIcon; tone: Tone; size?: keyof typeof TILE_SIZE }) {
+export function IconTile({ icon: Icon, tone, size = 'md', className = 'grid' }: { icon: PhosphorIcon; tone: Tone; size?: keyof typeof TILE_SIZE; className?: string }) {
   const s = TILE_SIZE[size];
   return (
     <span
       aria-hidden="true"
-      className={`relative grid shrink-0 place-items-center overflow-hidden text-white ring-1 ring-white/20 ring-inset ${s.box} ${TONE[tone].tile}`}
+      className={`relative shrink-0 place-items-center overflow-hidden text-white ring-1 ring-white/20 ring-inset ${className} ${s.box} ${TONE[tone].tile}`}
     >
       <span className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/35 to-white/0" />
       <Icon size={s.icon} weight="duotone" className="relative drop-shadow-[0_1px_1px_rgb(0_0_0/0.18)]" />
@@ -127,9 +127,9 @@ export function Trend({ current, previous, note }: { current: number; previous: 
     );
   }
   return (
-    <span className="tabular inline-flex items-center gap-1.5 text-xs whitespace-nowrap">
-      {body}
-      {note && <span className="text-ink-muted">{note}</span>}
+    <span className="tabular inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+      <span className="whitespace-nowrap">{body}</span>
+      {note && <span className="whitespace-nowrap text-ink-muted">{note}</span>}
     </span>
   );
 }
@@ -153,15 +153,17 @@ export function KpiCard({
   note: string;
 }) {
   return (
-    <div className="flex h-full items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
-      <IconTile icon={Icon} tone={tone} size="lg" />
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-medium text-ink-2">{label}</span>
-        <span className="tabular mt-0.5 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-ink">{value}</span>
-        <span className="mt-1 block">
-          <Trend current={current} previous={previous} note={note} />
+    <div className="@container h-full rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5">
+      <div className="flex flex-col items-start gap-3 @[13rem]:flex-row @[13rem]:items-center @[13rem]:gap-4">
+        <IconTile icon={Icon} tone={tone} size="lg" />
+        <span className="min-w-0">
+          <span className="block text-sm leading-snug font-medium text-ink-2">{label}</span>
+          <span className="tabular mt-0.5 block text-[1.6rem] leading-tight font-bold tracking-[-0.02em] text-ink">{value}</span>
+          <span className="mt-1 block">
+            <Trend current={current} previous={previous} note={note} />
+          </span>
         </span>
-      </span>
+      </div>
     </div>
   );
 }
@@ -170,12 +172,14 @@ export function KpiCard({
 export function MiniStat({ icon: Icon, tone, label, value }: { icon: PhosphorIcon; tone: Tone; label: string; value: number }) {
   const t = TONE[tone];
   return (
-    <div className={`flex items-center justify-between gap-3 rounded-xl p-3.5 ${t.soft}`}>
-      <span>
-        <span className="block text-xs font-medium text-ink-2">{label}</span>
-        <span className="tabular mt-1 block text-2xl leading-none font-bold text-ink">{value}</span>
-      </span>
-      <IconTile icon={Icon} tone={tone} size="sm" />
+    <div className={`@container rounded-xl p-3 ${t.soft}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block text-xs font-medium text-ink-2">{label}</span>
+          <span className="tabular mt-1 block text-2xl leading-none font-bold text-ink">{value}</span>
+        </span>
+        <IconTile icon={Icon} tone={tone} size="sm" className="hidden @[8.5rem]:grid" />
+      </div>
     </div>
   );
 }
@@ -200,7 +204,11 @@ export function MonthCalendar({
   const first = new Date(Date.UTC(y, m - 1, 1));
   const lead = (first.getUTCDay() + 6) % 7;
   const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const title = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(first);
+  const title = new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(first);
   const cells: (number | null)[] = [...Array.from({ length: lead }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
 
@@ -277,7 +285,10 @@ export function AreaChart({ points, caption }: { points: { label: string; value:
   const known = points.map((p) => p.value ?? 0);
   const top = Math.max(4, Math.ceil(Math.max(...known) / 4) * 4);
   const step = (W - L - R) / Math.max(1, points.length - 1);
-  const xy = points.map((p, i) => ({ x: L + i * step, y: p.value === null ? null : T + (1 - p.value / top) * (H - T - B) }));
+  const xy = points.map((p, i) => ({
+    x: L + i * step,
+    y: p.value === null ? null : T + (1 - p.value / top) * (H - T - B),
+  }));
   const drawn = xy.filter((p): p is { x: number; y: number } => p.y !== null);
   let line = '';
   drawn.forEach((p, i) => {
@@ -289,11 +300,14 @@ export function AreaChart({ points, caption }: { points: { label: string; value:
     }
   });
   const area = drawn.length ? `${line} L ${drawn[drawn.length - 1].x} ${H - B} L ${drawn[0].x} ${H - B} Z` : '';
-  const ticks = [0, 0.5, 1].map((f) => ({ v: Math.round(top * f), y: T + (1 - f) * (H - T - B) }));
+  const ticks = [0, 0.5, 1].map((f) => ({
+    v: Math.round(top * f),
+    y: T + (1 - f) * (H - T - B),
+  }));
 
   return (
     <figure>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-auto max-h-72 w-full" aria-hidden="true">
         <defs>
           <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#0d6b70" stopOpacity="0.28" />
