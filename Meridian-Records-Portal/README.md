@@ -22,7 +22,7 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). The build log, with
 **https://meridiandiagnostics.vercel.app**
 
 - **Staff:** open *Staff sign in*, then *Demo sign-in*, and pick a role (receptionist ×2, sample collector, lab technician, pathologist, manager). The server signs you in to that shared demo account; no address or password is shown. Demo accounts cannot change their password.
-- **Patient portal:** open *Patient portal*. A synthetic demo patient is already filled in. Choose **SMS (Demo)**, and the one-time code appears on screen in a "Demo SMS" box.
+- **Patient portal:** open *Patient portal*. A demo patient is already filled in. Choose **SMS (Demo)**, and the one-time code appears on screen in a "Demo SMS" box.
 - **Report verification:** scan the QR code on any downloaded PDF, or enter its code at `/verify`.
 
 ## Suggested walkthrough (about 4 minutes)
