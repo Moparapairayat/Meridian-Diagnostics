@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_ROLE_KEYS, demoStaffEmail, isDemoStaffEmail } from '@/lib/auth/demo-accounts';
+import { DEMO_ROLE_KEYS, demoStaffEmail, demoStaffEmails, isDemoStaffEmail } from '@/lib/auth/demo-accounts';
 import { isAllowedDemoRecipient, parseAllowlist } from '@/lib/email/allowlist';
 
 const INBOX = 'student@example.com';
@@ -24,6 +24,13 @@ describe('demo staff accounts', () => {
     expect(isDemoStaffEmail('student+lab@other.com', INBOX)).toBe(false);
     expect(isDemoStaffEmail('someone+lab@example.com', INBOX)).toBe(false);
     expect(isDemoStaffEmail('student+lab@example.com', undefined)).toBe(false);
+  });
+
+  it('lists the accounts the self-heal may restore, and only those', () => {
+    expect(demoStaffEmails(INBOX)).toHaveLength(6);
+    expect(demoStaffEmails(INBOX, ['manager'])).toEqual(['student+manager@example.com']);
+    expect(demoStaffEmails(undefined)).toEqual([]);
+    for (const email of demoStaffEmails(INBOX)) expect(isDemoStaffEmail(email, INBOX)).toBe(true);
   });
 });
 

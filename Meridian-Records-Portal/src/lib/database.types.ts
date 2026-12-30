@@ -708,6 +708,24 @@ export type Database = {
         Args: { p_patient_id: string; p_test_codes: string[] }
         Returns: string
       }
+      kpi_summary: {
+        Args: { p_days?: number }
+        Returns: {
+          amended_orders: number
+          amended_pct: number | null
+          branch_code: string
+          branch_id: string | null
+          branch_name: string
+          delivered_7d: number
+          median_tat_hours: number | null
+          orders_total: number
+          portal_delivery_pct: number | null
+          registered_today: number
+          released_total: number
+          retest_orders: number
+          retest_pct: number | null
+        }[]
+      }
       log_event: {
         Args: {
           p_action: string

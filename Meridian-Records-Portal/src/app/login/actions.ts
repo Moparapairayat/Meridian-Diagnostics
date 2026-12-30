@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { DEMO_ROLE_KEYS, demoStaffEmail } from '@/lib/auth/demo-accounts';
+import { restoreDemoAccounts } from '@/lib/auth/demo-heal';
 import { markActive } from '@/lib/auth/staff';
 import { safeNextPath } from '@/lib/auth/roles';
 import { createClient } from '@/lib/supabase/server';
@@ -67,7 +68,14 @@ export async function demoSignIn(_prev: DemoSignInState, formData: FormData): Pr
   if (!email || !password) return unavailable;
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  let { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error?.code === 'invalid_credentials') {
+    // Someone changed the shared password through the Auth API: put it back, then try once more.
+    console.warn('demo sign-in: restoring demo account');
+    if ((await restoreDemoAccounts([parsed.data.role])) > 0) {
+      ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+    }
+  }
   if (error) {
     console.warn('demo sign-in failed', error.code ?? error.status);
     return unavailable;

@@ -9,7 +9,9 @@ Meridian Diagnostics is a **fictional** five-branch diagnostic chain in Banglade
 - signed PDF reports in private storage
 - an OTP patient portal (English / Bangla) for downloading those reports
 - QR verification of every PDF report
-- an audit trail in the database: every write is logged by triggers, and record views, searches, portal logins and downloads are logged by the app
+- a bilingual **Knowledge Hub** (`/staff/knowledge`): procedures, test preparation and policies with an owner, a version and a review date, edited by managers only
+- an audit trail in the database: every write is logged by triggers, and record views, searches, portal logins and downloads are logged by the app. Managers browse it at `/staff/audit`, with the notification log
+- a manager **KPI report** (`/staff/dashboard`): median turnaround, portal delivery, re-test rate, amendments and registrations, per branch
 
 See [Not built yet](#not-built-yet) for the parts of the specification that are still missing.
 
@@ -23,22 +25,19 @@ The full specification is in [`docs/SPEC.md`](docs/SPEC.md). The build log, with
 - **Patient portal:** open *Patient portal*. A synthetic demo patient is already filled in. Choose **SMS (Demo)**, and the one-time code appears on screen in a "Demo SMS" box.
 - **Report verification:** scan the QR code on any downloaded PDF, or enter its code at `/verify`.
 
-## Suggested walkthrough (about 3 minutes)
+## Suggested walkthrough (about 4 minutes)
 
 1. **Reception (Central):** register a patient with consent. You get a patient ID, an invoice and barcode labels.
 2. **Reception (North):** search the new patient ID. It is found across branches, with a branch badge.
 3. **Collector → Lab → Pathologist:** mark the sample collected and send it to the lab, import results from the simulated analyser, then e-sign and release.
 4. **Patient portal:** log in with the OTP, download the PDF and use *Show to your doctor*.
 5. **Verify:** scan the PDF's QR code. The page shows "Valid report".
+6. **Knowledge Hub:** search "fasting" (or "লেবেল"), open the article and switch to বাংলা. Owner, version and review date are shown beside it.
+7. **Manager:** open the KPI report, then the Audit log to see every step above recorded.
 
 ## Not built yet
 
-These parts of [`docs/SPEC.md`](docs/SPEC.md) are not in the app yet:
-
-- **Knowledge Hub** (`/staff/knowledge`): the bilingual articles and search. Patients do see test-preparation guidance on the portal.
-- **Audit log page** (`/staff/audit`): audit rows are written, but there is no screen to browse them.
-- **KPI dashboard** (`/staff/dashboard`).
-- **Manager MFA pages** (`/staff/mfa/*`). The database policies for MFA are in place and tested by `npm run test:rls`.
+- **Manager MFA pages** (`/staff/mfa/*`), on purpose: the demo manager account is shared, so a visitor could enrol their own authenticator and lock everyone else out. Manager MFA is enforced in the database instead (restrictive policies on `audit_log`, `notifications`, `app_settings` and inside `kpi_summary`) and proven by `npm run test:rls` (cases 20–22). `require_manager_mfa` stays off in the demo.
 - **Email in the live demo:** the email code and templates exist, but no Resend key is set on the live site, so no email is sent there. Use **SMS (Demo)** for the portal code. In demo mode email only ever goes to the demo inbox or addresses on `EMAIL_ALLOWLIST`.
 
 ## Tech stack
@@ -68,13 +67,28 @@ npm run dev                   # http://localhost:3000
 | `npm run test:rls` | Row Level Security tests for every role → [`docs/test-results/rls.md`](docs/test-results/rls.md) |
 | `npm run build` | Production build |
 
+## Documents
+
+| File | What it is |
+|---|---|
+| [`docs/SPEC.md`](docs/SPEC.md) | Full specification |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Architecture diagram and explanation |
+| [`docs/ERD.md`](docs/ERD.md) | Database tables and relationships |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Security controls checklist, with where each one lives in the code |
+| [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Test plan (automated results and manual steps) |
+| [`docs/SUS.md`](docs/SUS.md) | System Usability Scale questionnaire and scoring |
+| [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md) | Task 1 improved process (Figure 4) mapped to the prototype |
+| [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) | Live demo script |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Build log with manual test steps |
+| [`docs/test-results/rls.md`](docs/test-results/rls.md) | Latest RLS test run |
+
 ## Project layout
 
 ```
 src/app/         routes: staff area, patient portal, verify, privacy, cron
 src/components/  UI components
 src/lib/         auth, OTP, PDF, audit, i18n, validation, Supabase clients
-supabase/        SQL migrations (schema, RLS, workflow, audit, settings)
+supabase/        SQL migrations (schema, RLS, workflow, audit, settings, KPI)
 scripts/         seed and RLS test scripts
 tests/           unit tests
 docs/            specification, progress log, RLS test results
@@ -87,4 +101,5 @@ docs/            specification, progress log, RLS test results
 - Emails never contain health data. They only point to the secure portal.
 - A password can only be changed from a real emailed reset link (a short-lived signed cookie set by `/auth/confirm`).
 - A "Demo – synthetic data only" banner is shown on every page.
+- The shared demo staff accounts repair themselves: if a demo sign-in fails because someone changed the password through the Auth API, the server restores it (and removes any MFA factor). The daily cron does the same.
 - The Supabase Free plan has no automatic backups. A production deployment would use a paid tier with daily backups.

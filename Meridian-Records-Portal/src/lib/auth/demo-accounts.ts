@@ -42,3 +42,8 @@ export function isDemoStaffEmail(email: string | undefined | null, inbox: string
   if (!mine.local.startsWith(prefix)) return false;
   return DEMO_TAGS.includes(mine.local.slice(prefix.length));
 }
+
+/** Addresses of the given demo roles (unknown inbox -> empty list). */
+export function demoStaffEmails(inbox: string | undefined, keys: readonly DemoRoleKey[] = DEMO_ROLE_KEYS): string[] {
+  return keys.map((k) => demoStaffEmail(inbox, k)).filter((e): e is string => e !== null);
+}

@@ -611,3 +611,23 @@ Automated smoke run against a production build: all 5 roles' menus, branch badge
 - App checks cannot stop a signed-in demo user from calling the Supabase Auth API directly (`updateUser` with the publishable key and their session). Mitigations, not built: a daily cron that resets the demo passwords, or the Supabase "Secure password change" setting.
 - The previous demo password was public (on the old login page and in this file's git history). Rotate `SEED_DEMO_PASSWORD` after deploying.
 - MFA pages and a settings screen do not exist yet, so the new policy is proven only by `test-rls`.
+
+## Knowledge Hub, audit log, KPI report and demo upkeep (2026-12-30)
+- **Knowledge Hub (SPEC 10).** `/staff/knowledge`: GET search (title and body, English and Bangla; the term is cleaned to letters, digits, spaces and hyphens by `kbSearchTerm` before the PostgREST `or` filter, never logged), category chips, cards with owner, version, review date, "Review overdue" and "Draft" badges. `/staff/knowledge/[slug]`: English/বাংলা toggle (`?lang=bn`), document-control panel (owner, version, last updated, next review), overdue warning. Managers: `/new` and `/[slug]/edit` (zod, review date today or later, slug fixed after creation; version, `updated_at` and the audit row come from the existing triggers). Articles are rendered by a small Markdown subset parser (`src/lib/knowledge/markdown.ts`) into React elements, so raw HTML in an article shows as text. Bangla steps are numbered ১, ২, ৩. Seeded downtime SOP rewritten to be complete (start, paper registration fields, labelling, results, back-entry with search first, who to call): run `npm run seed` to load it.
+- **KPI report (SPEC 12).** Migration `20261230100000_kpi_summary.sql`: `public.kpi_summary(p_days)`, `security definer`, managers only, aal2 while manager MFA is enforced, aggregates only (one row per branch + `ALL`). `/staff/dashboard`: 7 / 30 / 90 days, five tiles, per-branch table with CSS bars, definitions, "Prototype figures from synthetic data". Clear messages when the function is missing (run `db push`) or MFA blocks it.
+- **Audit log viewer (SPEC 11).** `/staff/audit`: newest first, 50 per page, filters (date range in Dhaka days, role, action, record type; all whitelisted), actor names and branch codes, readable details (changed fields and status moves only), Notifications tab (masked recipients). Shows a warning instead of an empty table when MFA hides the log.
+- **Bug fix: migration `20261230090000_fix_settings_policy_recursion.sql`.** The 17 Dec policy "settings update needs aal2 when enforced" queried `app_settings` inside a policy on `app_settings`, so PostgreSQL raised *infinite recursion detected in policy* on every update (test-rls case 20 would fail). The current value is now read through `private.manager_mfa_required()` (security definer). Checked on a local PostgreSQL 16 with all migrations: aal1 manager may update while MFA is off, cannot switch it off while on, aal2 can; receptionist cannot.
+- **Demo upkeep.** `src/lib/auth/demo-heal.ts`: if a demo sign-in fails with `invalid_credentials`, the server resets that demo account's password to `SEED_DEMO_PASSWORD`, deletes its MFA factors and retries once. The daily cron restores all six. Demo mode only; logs error codes only.
+- **test-rls** cases 23–26 (KPI function denied to a receptionist, aggregates for a manager; drafts hidden from staff, only managers write, edit bumps the version).
+- **Docs:** `TEST_PLAN.md`, `SUS.md`, `SECURITY.md`, `TRACEABILITY.md`, `DEMO_SCRIPT.md`, `ARCHITECTURE.md`, `ERD.md`. README updated (only the MFA pages and live email remain "not built").
+- Tests: 109 unit tests pass (new: `tests/knowledge.test.ts`, `tests/manager.test.ts`, demo account list). Lint, typecheck and build pass. All new pages checked at 360 px and 1440 px with no page-level horizontal scroll.
+
+### How to test
+1. `npx supabase db push` (applies the recursion fix and `kpi_summary`), then `npm run seed`, then `npm run test:rls` → all cases PASS.
+2. Any role → Knowledge Hub → search "fasting", then "লেবেল" → open an article → switch to বাংলা.
+3. Manager → New article → save → Edit → change the text → version goes up; Audit log shows the "Changed" row.
+4. Manager → KPI report → switch 7 / 30 / 90 days.
+5. Manager → Audit log → filter by action; open the Notifications tab.
+
+### Known issues
+- Manager MFA pages are not built on purpose (shared demo account). MFA is enforced in the database and covered by test-rls.

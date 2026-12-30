@@ -1,8 +1,11 @@
-// Daily Vercel Cron (SPEC 11, 17): keeps the Supabase Free project active and
-// emails owners of Knowledge Hub articles whose review date has passed, at most
-// once per article per day (tracked in notifications). Secured with CRON_SECRET.
+// Daily Vercel Cron (SPEC 11, 17): keeps the Supabase Free project active,
+// emails owners of Knowledge Hub articles whose review date has passed (at most
+// once per article per day, tracked in notifications) and, in demo mode, puts
+// the shared demo staff accounts back (password and no MFA factors).
+// Secured with CRON_SECRET.
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
+import { restoreDemoAccounts } from '@/lib/auth/demo-heal';
 import { sendKbReviewDue } from '@/lib/email/notify';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -68,5 +71,13 @@ export async function GET(request: NextRequest) {
     else skipped++;
   }
 
-  return NextResponse.json({ ok: true, date: today, reviewsDue: due?.length ?? 0, sent, skipped });
+  // 3. Demo mode: restore the six shared demo staff accounts.
+  let demoAccountsRestored = 0;
+  try {
+    demoAccountsRestored = await restoreDemoAccounts();
+  } catch {
+    console.warn('cron: demo account restore failed');
+  }
+
+  return NextResponse.json({ ok: true, date: today, reviewsDue: due?.length ?? 0, sent, skipped, demoAccountsRestored });
 }
